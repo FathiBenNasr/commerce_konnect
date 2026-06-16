@@ -5,7 +5,7 @@ services:
     arguments:
       - '@http_client'
       - '@config.factory'
-      - '@logger.channel.commerce_konnect'
+      - '@logger.factory'
 
   # Security Validator
   commerce_konnect.security_validator:
@@ -13,13 +13,11 @@ services:
     arguments:
       - '@commerce_konnect.api_client'
       - '@entity_type.manager'
-      - '@logger.channel.commerce_konnect_security'
+      - '@logger.factory'
 
   # Payment Reference Generator
   commerce_konnect.payment_reference:
     class: Drupal\commerce_konnect\Service\PaymentReferenceGenerator
-    arguments:
-      - '@datetime.time'
 
   # Security Logger
   commerce_konnect.security_logger:

@@ -35,7 +35,7 @@ class SecurityValidator {
     KonnectApiClient $api_client,
     EntityTypeManagerInterface $entity_type_manager,
     LoggerChannelFactoryInterface $logger_factory
-  ): void {
+  ) {
     $this->apiClient = $api_client;
     $this->entityTypeManager = $entity_type_manager;
     $this->logger = $logger_factory->get('commerce_konnect');

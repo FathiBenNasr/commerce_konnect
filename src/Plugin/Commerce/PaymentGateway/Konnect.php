@@ -148,7 +148,6 @@ class Konnect extends OffsitePaymentGatewayBase {
    */
   public function onNotify(Request $request): void {
     // Webhook handled by KonnectWebhookController.
-    return NULL;
   }
 
 }

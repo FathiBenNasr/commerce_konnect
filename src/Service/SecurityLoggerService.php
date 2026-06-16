@@ -43,7 +43,7 @@ final class SecurityLoggerService {
   public function __construct(
     LoggerChannelInterface $logger,
     ConfigFactoryInterface $config_factory
-  ): void {
+  ) {
     $this->logger = $logger;
     $this->configFactory = $config_factory;
   }

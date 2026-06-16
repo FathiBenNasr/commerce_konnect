@@ -51,7 +51,7 @@ class KonnectApiClient {
     ClientInterface $http_client,
     ConfigFactoryInterface $config_factory,
     LoggerChannelFactoryInterface $logger_factory
-  ): void {
+  ) {
     $this->httpClient = $http_client;
     $this->configFactory = $config_factory;
     $this->logger = $logger_factory->get('commerce_konnect');

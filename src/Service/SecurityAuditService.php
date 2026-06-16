@@ -43,7 +43,7 @@ final class SecurityAuditService {
   public function __construct(
     LoggerChannelInterface $logger,
     MessengerInterface $messenger
-  ): void {
+  ) {
     $this->logger = $logger;
     $this->messenger = $messenger;
   }

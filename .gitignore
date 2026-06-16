@@ -1,10 +1,29 @@
-vendor/
+# Dependencies
+/vendor/
 node_modules/
-.DS_Store
+composer.lock
+
+# PHPUnit
+.phpunit.result.cache
+/build/
+/coverage/
+
+# IDE / editors
+.idea/
+.vscode/
 *.swp
 *.swo
-.phpunit.result.cache
-/coverage/
-/build/
+*.sublime-*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Archives
 *.tar.gz
 *.zip
+
+# Secrets — NEVER commit webhook secrets or credentials
+*.key
+.env
+.env.*

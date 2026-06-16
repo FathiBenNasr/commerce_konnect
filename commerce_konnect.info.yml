@@ -14,4 +14,3 @@ project: 'commerce_konnect'
 
 # Security & Standards
 php: '>=8.2'
-configure: commerce.admin_commerce_konnect
