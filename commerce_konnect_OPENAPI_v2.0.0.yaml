@@ -1,0 +1,283 @@
+openapi: 3.1.0
+info:
+  title: commerce_konnect REST API
+  version: 2.0.0
+  description: |
+    REST API endpoints for commerce_konnect module (mobile apps integration).
+    
+    **Authentication**: OAuth2 Bearer Token (Drupal user session)
+    **Base URL**: https://globaltenderhub.com
+    **Rate Limiting**: 100 requests/minute per user
+  contact:
+    name: CONVERGENT CLOUD COMPUTING
+    email: fathi@convergent.tn
+  license:
+    name: GPL-2.0-or-later
+    url: https://www.gnu.org/licenses/gpl-2.0.html
+
+servers:
+  - url: https://globaltenderhub.com
+    description: Production
+  - url: https://dev.globaltenderhub.com
+    description: Development
+
+tags:
+  - name: Payment
+    description: Payment operations
+  - name: Methods
+    description: Payment methods
+
+paths:
+  /api/v1/commerce/payment/init:
+    post:
+      summary: Initialize payment
+      description: |
+        Initialize Konnect payment for order (mobile apps).
+        
+        Returns payment URL for webview/browser redirect.
+      operationId: initPayment
+      tags:
+        - Payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - order_id
+              properties:
+                order_id:
+                  type: integer
+                  minimum: 1
+                  description: Drupal Commerce order ID
+                  example: 123
+                return_url:
+                  type: string
+                  format: uri
+                  description: Custom return URL (deep link for apps)
+                  example: "myapp://payment/success"
+                cancel_url:
+                  type: string
+                  format: uri
+                  description: Custom cancel URL
+                  example: "myapp://payment/cancel"
+      responses:
+        '200':
+          description: Payment initialized successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - data
+                  - timestamp
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    type: object
+                    required:
+                      - payment_url
+                      - payment_ref
+                      - expires_at
+                    properties:
+                      payment_url:
+                        type: string
+                        format: uri
+                        description: Konnect gateway URL (redirect user here)
+                        example: "https://gateway.preprod.konnect.network/pay?ref=abc123"
+                      payment_ref:
+                        type: string
+                        minLength: 24
+                        maxLength: 24
+                        description: Konnect payment reference
+                        example: "6392d70408ac861bcea30337"
+                      expires_at:
+                        type: string
+                        format: date-time
+                        description: Payment link expiration (ISO8601)
+                        example: "2026-01-10T11:00:00Z"
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2026-01-10T10:00:00Z"
+        '401':
+          description: Unauthorized (not logged in)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/commerce/payment/status/{payment_ref}:
+    get:
+      summary: Get payment status
+      description: |
+        Check payment status (for polling by mobile apps).
+        
+        Returns current payment status and details.
+      operationId: getPaymentStatus
+      tags:
+        - Payment
+      parameters:
+        - name: payment_ref
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 24
+            maxLength: 24
+          description: Konnect payment reference
+          example: "6392d70408ac861bcea30337"
+      responses:
+        '200':
+          description: Payment status retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    type: object
+                    required:
+                      - status
+                      - order_id
+                      - amount
+                      - currency
+                    properties:
+                      status:
+                        type: string
+                        enum:
+                          - pending
+                          - completed
+                          - failed
+                          - cancelled
+                        description: Current payment status
+                        example: "completed"
+                      order_id:
+                        type: integer
+                        example: 123
+                      amount:
+                        type: string
+                        description: Amount with decimals
+                        example: "285.410"
+                      currency:
+                        type: string
+                        enum: [TND, EUR, USD]
+                        example: "TND"
+                      paid_at:
+                        type: string
+                        format: date-time
+                        description: Payment completion time (if completed)
+                        example: "2026-01-10T10:05:00Z"
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /api/v1/commerce/payment/methods:
+    get:
+      summary: Get available payment methods
+      description: |
+        Returns list of enabled payment methods for Konnect gateway.
+      operationId: getPaymentMethods
+      tags:
+        - Methods
+      responses:
+        '200':
+          description: Payment methods list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    type: object
+                    properties:
+                      methods:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              enum: [wallet, bank_card, e-DINAR]
+                            label:
+                              type: string
+                            enabled:
+                              type: boolean
+                        example:
+                          - id: wallet
+                            label: "Konnect Wallet"
+                            enabled: true
+                          - id: bank_card
+                            label: "Credit/Debit Card"
+                            enabled: true
+                          - id: e-DINAR
+                            label: "e-DINAR Card"
+                            enabled: true
+
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      required:
+        - success
+        - error
+        - timestamp
+      properties:
+        success:
+          type: boolean
+          const: false
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              enum:
+                - UNAUTHORIZED
+                - FORBIDDEN
+                - NOT_FOUND
+                - VALIDATION_ERROR
+                - INTERNAL_ERROR
+              example: "NOT_FOUND"
+            message:
+              type: string
+              example: "Order 123 not found"
+            details:
+              type: string
+              example: "Order does not exist or you don't have access"
+        timestamp:
+          type: string
+          format: date-time
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: Drupal user session token
+
+security:
+  - BearerAuth: []

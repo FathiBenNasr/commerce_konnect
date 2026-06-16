@@ -1,0 +1,64 @@
+# Webhook endpoint (public access)
+commerce_konnect.webhook:
+  path: '/konnect/webhook'
+  defaults:
+    _controller: '\Drupal\commerce_konnect\Controller\KonnectWebhookController::handle'
+    _title: 'Konnect Webhook Handler'
+  requirements:
+    _access: 'TRUE'
+  methods: [POST]
+  options:
+    no_cache: TRUE
+
+# Return URL (customer redirect after payment)
+commerce_konnect.return:
+  path: '/konnect/return/{commerce_order}'
+  defaults:
+    _controller: '\Drupal\commerce_konnect\Controller\KonnectReturnController::handleReturn'
+    _title: 'Payment Return'
+  requirements:
+    _entity_access: 'commerce_order.view'
+  methods: [GET]
+  options:
+    parameters:
+      commerce_order:
+        type: 'entity:commerce_order'
+
+# Cancel URL (customer cancellation)
+commerce_konnect.cancel:
+  path: '/konnect/cancel/{commerce_order}'
+  defaults:
+    _controller: '\Drupal\commerce_konnect\Controller\KonnectReturnController::handleCancel'
+    _title: 'Payment Cancelled'
+  requirements:
+    _entity_access: 'commerce_order.view'
+  methods: [GET]
+  options:
+    parameters:
+      commerce_order:
+        type: 'entity:commerce_order'
+
+# REST API endpoints
+commerce_konnect.api.payment.init:
+  path: '/api/v1/commerce/payment/init'
+  defaults:
+    _controller: '\Drupal\commerce_konnect\Controller\KonnectApiController::initPayment'
+  methods: [POST]
+  requirements:
+    _permission: 'access content'
+
+commerce_konnect.api.payment.status:
+  path: '/api/v1/commerce/payment/status/{payment_ref}'
+  defaults:
+    _controller: '\Drupal\commerce_konnect\Controller\KonnectApiController::getPaymentStatus'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'
+
+commerce_konnect.api.payment.methods:
+  path: '/api/v1/commerce/payment/methods'
+  defaults:
+    _controller: '\Drupal\commerce_konnect\Controller\KonnectApiController::getPaymentMethods'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'

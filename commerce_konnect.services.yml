@@ -1,0 +1,45 @@
+services:
+  # Konnect API Client
+  commerce_konnect.api_client:
+    class: Drupal\commerce_konnect\Service\KonnectApiClient
+    arguments:
+      - '@http_client'
+      - '@config.factory'
+      - '@logger.channel.commerce_konnect'
+
+  # Security Validator
+  commerce_konnect.security_validator:
+    class: Drupal\commerce_konnect\Service\SecurityValidator
+    arguments:
+      - '@commerce_konnect.api_client'
+      - '@entity_type.manager'
+      - '@logger.channel.commerce_konnect_security'
+
+  # Payment Reference Generator
+  commerce_konnect.payment_reference:
+    class: Drupal\commerce_konnect\Service\PaymentReferenceGenerator
+    arguments:
+      - '@datetime.time'
+
+  # Security Logger
+  commerce_konnect.security_logger:
+    class: Drupal\commerce_konnect\Service\SecurityLoggerService
+    arguments:
+      - '@logger.channel.commerce_konnect_security'
+      - '@config.factory'
+
+  # Security Audit
+  commerce_konnect.security_audit:
+    class: Drupal\commerce_konnect\Service\SecurityAuditService
+    arguments:
+      - '@logger.channel.commerce_konnect_security'
+      - '@messenger'
+
+  # Logger channels
+  logger.channel.commerce_konnect:
+    parent: logger.channel_base
+    arguments: ['commerce_konnect']
+
+  logger.channel.commerce_konnect_security:
+    parent: logger.channel_base
+    arguments: ['commerce_konnect_security']

@@ -1,0 +1,181 @@
+# French translation for commerce_konnect
+# Copyright (C) 2026 Convergent SARL
+# This file is distributed under the same license as the commerce_konnect module.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: commerce_konnect 2.0\n"
+"POT-Creation-Date: 2026-01-12 10:00+0100\n"
+"PO-Revision-Date: 2026-01-12 10:00+0100\n"
+"Last-Translator: Convergent Dev Team\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+# Interface Admin - Configuration
+msgid "Konnect Payment Gateway"
+msgstr "Passerelle de Paiement Konnect"
+
+msgid "Wallet ID"
+msgstr "ID Portefeuille"
+
+msgid "Your Konnect API wallet ID from @url"
+msgstr "Votre ID de portefeuille API Konnect depuis @url"
+
+msgid "API Key"
+msgstr "Clé API"
+
+msgid "Your Konnect API key (keep secret)"
+msgstr "Votre clé API Konnect (garder secrète)"
+
+msgid "Test Mode"
+msgstr "Mode Test"
+
+msgid "Enable to use sandbox API"
+msgstr "Activer pour utiliser l'API sandbox"
+
+msgid "Sandbox Wallet ID"
+msgstr "ID Portefeuille Sandbox"
+
+msgid "Sandbox API Key"
+msgstr "Clé API Sandbox"
+
+msgid "Save configuration"
+msgstr "Enregistrer la configuration"
+
+msgid "Konnect Settings"
+msgstr "Paramètres Konnect"
+
+msgid "Configure Konnect payment gateway"
+msgstr "Configurer la passerelle de paiement Konnect"
+
+msgid "Payment Gateway Configuration"
+msgstr "Configuration de la Passerelle de Paiement"
+
+msgid "Test Connection"
+msgstr "Tester la Connexion"
+
+msgid "Connection successful"
+msgstr "Connexion réussie"
+
+msgid "Connection failed: @error"
+msgstr "Échec de connexion : @error"
+
+# Messages Utilisateur - Payment Flow
+msgid "Pay with Konnect"
+msgstr "Payer avec Konnect"
+
+msgid "You will be redirected to Konnect to complete payment"
+msgstr "Vous serez redirigé vers Konnect pour finaliser le paiement"
+
+msgid "Payment initialized successfully"
+msgstr "Paiement initialisé avec succès"
+
+msgid "Payment completed successfully"
+msgstr "Paiement effectué avec succès"
+
+msgid "Payment pending verification"
+msgstr "Paiement en attente de vérification"
+
+msgid "Payment failed. Please try again"
+msgstr "Échec du paiement. Veuillez réessayer"
+
+msgid "Payment cancelled by user"
+msgstr "Paiement annulé par l'utilisateur"
+
+msgid "Invalid payment reference"
+msgstr "Référence de paiement invalide"
+
+msgid "Konnect API error: @error"
+msgstr "Erreur API Konnect : @error"
+
+msgid "Payment @status for order @order_id"
+msgstr "Paiement @status pour commande @order_id"
+
+# Status Labels
+msgid "Pending"
+msgstr "En attente"
+
+msgid "Processing"
+msgstr "En cours de traitement"
+
+msgid "Completed"
+msgstr "Terminé"
+
+msgid "Failed"
+msgstr "Échoué"
+
+msgid "Cancelled"
+msgstr "Annulé"
+
+# Admin Dashboard
+msgid "Konnect Payments"
+msgstr "Paiements Konnect"
+
+msgid "Order Number"
+msgstr "Numéro de Commande"
+
+msgid "Customer"
+msgstr "Client"
+
+msgid "Amount"
+msgstr "Montant"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "Payment Date"
+msgstr "Date du Paiement"
+
+msgid "Actions"
+msgstr "Actions"
+
+msgid "View Details"
+msgstr "Voir Détails"
+
+msgid "Refund"
+msgstr "Rembourser"
+
+# Plurals
+msgid "1 payment"
+msgid_plural "@count payments"
+msgstr[0] "1 paiement"
+msgstr[1] "@count paiements"
+
+msgid "1 order"
+msgid_plural "@count orders"
+msgstr[0] "1 commande"
+msgstr[1] "@count commandes"
+
+# Help Text
+msgid "For more information, visit @link"
+msgstr "Pour plus d'informations, visitez @link"
+
+msgid "Konnect is a Tunisian payment gateway supporting cards and mobile wallets."
+msgstr "Konnect est une passerelle de paiement tunisienne prenant en charge les cartes et portefeuilles mobiles."
+
+# Error Messages
+msgid "Missing required configuration"
+msgstr "Configuration requise manquante"
+
+msgid "Invalid API credentials"
+msgstr "Identifiants API invalides"
+
+msgid "Payment amount mismatch"
+msgstr "Montant du paiement incorrect"
+
+msgid "Webhook signature verification failed"
+msgstr "Échec de vérification de la signature webhook"
+
+# Success Messages
+msgid "Configuration saved successfully"
+msgstr "Configuration enregistrée avec succès"
+
+msgid "Payment refunded successfully"
+msgstr "Paiement remboursé avec succès"
+
+msgid "Connection test successful"
+msgstr "Test de connexion réussi"
