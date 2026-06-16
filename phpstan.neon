@@ -1,0 +1,30 @@
+parameters:
+  level: 8
+  paths:
+    - src
+  excludePaths:
+    - */vendor/*
+    - */node_modules/*
+  
+  # Drupal-specific
+  scanDirectories:
+    - ../../core
+    - ../contrib
+  
+  # Type hints
+  checkMissingIterableValueType: true
+  checkGenericClassInNonGenericObjectType: true
+  
+  # Strict rules
+  checkAlwaysTrueCheckTypeFunctionCall: true
+  checkAlwaysTrueInstanceof: true
+  checkAlwaysTrueStrictComparison: true
+  checkExplicitMixedMissingReturn: true
+  checkPhpDocMissingReturn: true
+  
+  # Reports
+  reportUnmatchedIgnoredErrors: false
+  
+  # Bootstrap
+  bootstrapFiles:
+    - ../../core/tests/bootstrap.php

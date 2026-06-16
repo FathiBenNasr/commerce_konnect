@@ -1,0 +1,183 @@
+# English translation for commerce_konnect
+# Copyright (C) 2026 Convergent SARL
+# This file is distributed under the same license as the commerce_konnect module.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: commerce_konnect 2.0\n"
+"POT-Creation-Date: 2026-01-12 10:00+0100\n"
+"PO-Revision-Date: 2026-01-12 10:00+0100\n"
+"Last-Translator: Convergent Dev Team\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Note: English is the source language, so msgstr = msgid
+
+# Interface Admin - Configuration
+msgid "Konnect Payment Gateway"
+msgstr "Konnect Payment Gateway"
+
+msgid "Wallet ID"
+msgstr "Wallet ID"
+
+msgid "Your Konnect API wallet ID from @url"
+msgstr "Your Konnect API wallet ID from @url"
+
+msgid "API Key"
+msgstr "API Key"
+
+msgid "Your Konnect API key (keep secret)"
+msgstr "Your Konnect API key (keep secret)"
+
+msgid "Test Mode"
+msgstr "Test Mode"
+
+msgid "Enable to use sandbox API"
+msgstr "Enable to use sandbox API"
+
+msgid "Sandbox Wallet ID"
+msgstr "Sandbox Wallet ID"
+
+msgid "Sandbox API Key"
+msgstr "Sandbox API Key"
+
+msgid "Save configuration"
+msgstr "Save configuration"
+
+msgid "Konnect Settings"
+msgstr "Konnect Settings"
+
+msgid "Configure Konnect payment gateway"
+msgstr "Configure Konnect payment gateway"
+
+msgid "Payment Gateway Configuration"
+msgstr "Payment Gateway Configuration"
+
+msgid "Test Connection"
+msgstr "Test Connection"
+
+msgid "Connection successful"
+msgstr "Connection successful"
+
+msgid "Connection failed: @error"
+msgstr "Connection failed: @error"
+
+# Messages Utilisateur - Payment Flow
+msgid "Pay with Konnect"
+msgstr "Pay with Konnect"
+
+msgid "You will be redirected to Konnect to complete payment"
+msgstr "You will be redirected to Konnect to complete payment"
+
+msgid "Payment initialized successfully"
+msgstr "Payment initialized successfully"
+
+msgid "Payment completed successfully"
+msgstr "Payment completed successfully"
+
+msgid "Payment pending verification"
+msgstr "Payment pending verification"
+
+msgid "Payment failed. Please try again"
+msgstr "Payment failed. Please try again"
+
+msgid "Payment cancelled by user"
+msgstr "Payment cancelled by user"
+
+msgid "Invalid payment reference"
+msgstr "Invalid payment reference"
+
+msgid "Konnect API error: @error"
+msgstr "Konnect API error: @error"
+
+msgid "Payment @status for order @order_id"
+msgstr "Payment @status for order @order_id"
+
+# Status Labels
+msgid "Pending"
+msgstr "Pending"
+
+msgid "Processing"
+msgstr "Processing"
+
+msgid "Completed"
+msgstr "Completed"
+
+msgid "Failed"
+msgstr "Failed"
+
+msgid "Cancelled"
+msgstr "Cancelled"
+
+# Admin Dashboard
+msgid "Konnect Payments"
+msgstr "Konnect Payments"
+
+msgid "Order Number"
+msgstr "Order Number"
+
+msgid "Customer"
+msgstr "Customer"
+
+msgid "Amount"
+msgstr "Amount"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Payment Date"
+msgstr "Payment Date"
+
+msgid "Actions"
+msgstr "Actions"
+
+msgid "View Details"
+msgstr "View Details"
+
+msgid "Refund"
+msgstr "Refund"
+
+# Plurals
+msgid "1 payment"
+msgid_plural "@count payments"
+msgstr[0] "1 payment"
+msgstr[1] "@count payments"
+
+msgid "1 order"
+msgid_plural "@count orders"
+msgstr[0] "1 order"
+msgstr[1] "@count orders"
+
+# Help Text
+msgid "For more information, visit @link"
+msgstr "For more information, visit @link"
+
+msgid "Konnect is a Tunisian payment gateway supporting cards and mobile wallets."
+msgstr "Konnect is a Tunisian payment gateway supporting cards and mobile wallets."
+
+# Error Messages
+msgid "Missing required configuration"
+msgstr "Missing required configuration"
+
+msgid "Invalid API credentials"
+msgstr "Invalid API credentials"
+
+msgid "Payment amount mismatch"
+msgstr "Payment amount mismatch"
+
+msgid "Webhook signature verification failed"
+msgstr "Webhook signature verification failed"
+
+# Success Messages
+msgid "Configuration saved successfully"
+msgstr "Configuration saved successfully"
+
+msgid "Payment refunded successfully"
+msgstr "Payment refunded successfully"
+
+msgid "Connection test successful"
+msgstr "Connection test successful"

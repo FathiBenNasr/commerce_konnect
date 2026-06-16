@@ -1,0 +1,248 @@
+# commerce_konnect v2.0.0 - Business Rules
+# CRITICAL: This file defines exact business rules for Konnect integration
+# USE: Handoff to Projet B (Python GTH application)
+
+module:
+  name: commerce_konnect
+  version: 2.0.0
+  drupal_version: "^10 || ^11"
+  commerce_version: "^2.36"
+
+konnect_api:
+  version: "2.0"
+  base_urls:
+    test: "https://api.sandbox.konnect.network"
+    live: "https://api.konnect.network"
+  
+  endpoints:
+    init_payment: "POST /api/v2/payments/init-payment"
+    get_payment: "GET /api/v2/payments/{paymentRef}"
+  
+  authentication:
+    method: "wallet_id"
+    header: null  # Included in request body, not header
+  
+  timeouts:
+    init_payment: 10  # seconds
+    get_payment: 5    # seconds
+    retries: 3        # attempts on network error
+
+amounts:
+  unit: "millimes"
+  conversion_rule: "multiply_by_1000"
+  examples:
+    - input: "285.410"
+      currency: "TND"
+      output: 285410
+    - input: "100.50"
+      currency: "EUR"
+      output: 100500
+    - input: "50.25"
+      currency: "USD"
+      output: 50250
+  
+  rounding: "round_to_nearest_integer"
+  algorithm: "(int) round(amount_decimal * 1000)"
+
+currencies:
+  supported:
+    - code: "TND"
+      name: "Tunisian Dinar"
+      symbol: "د.ت"
+      millimes_per_unit: 1000
+    - code: "EUR"
+      name: "Euro"
+      symbol: "€"
+      millimes_per_unit: 1000
+    - code: "USD"
+      name: "US Dollar"
+      symbol: "$"
+      millimes_per_unit: 1000
+
+payment_methods:
+  available:
+    - id: "wallet"
+      label: "Konnect Wallet"
+      description: "Pay with Konnect mobile wallet"
+      enabled_by_default: true
+    
+    - id: "bank_card"
+      label: "Credit/Debit Card"
+      description: "Visa, Mastercard"
+      enabled_by_default: true
+    
+    - id: "e-DINAR"
+      label: "e-DINAR Card"
+      description: "Prepaid card from Tunisian Post"
+      enabled_by_default: true
+  
+  configuration: "admin_ui_selectable"
+
+payment_lifecycle:
+  lifespan:
+    default: 60      # minutes
+    minimum: 10      # minutes
+    maximum: 1440    # minutes (24 hours)
+  
+  statuses:
+    - pending: "Payment initiated, awaiting user action"
+    - completed: "Payment successful"
+    - failed: "Payment failed (card declined, insufficient funds)"
+    - cancelled: "User cancelled or payment expired"
+  
+  transitions:
+    - from: "pending"
+      to: ["completed", "failed", "cancelled"]
+    - from: "completed"
+      to: []  # Terminal state
+    - from: "failed"
+      to: []  # Terminal state
+    - from: "cancelled"
+      to: []  # Terminal state
+
+fees:
+  add_to_amount:
+    default: true
+    description: "If true, fees added to customer total. If false, deducted from merchant."
+    recommendation: "true (customer pays fees)"
+
+payment_reference:
+  format: "GTH-KONNECT-{order_number}-{konnect_ref}"
+  examples:
+    - "GTH-KONNECT-2026-001-6392d70408ac861bcea30337"
+    - "GTH-KONNECT-2026-999-abc123def456ghi789jkl012"
+  
+  components:
+    prefix: "GTH-KONNECT"
+    order_number: "Order number from Drupal Commerce"
+    konnect_ref: "24-character Konnect payment reference"
+  
+  usage:
+    - "Bank reconciliation"
+    - "Customer support lookup"
+    - "Invoice reference"
+    - "Audit trail"
+
+security:
+  webhook_validation:
+    rule: "NEVER_TRUST_WEBHOOK_ALONE"
+    algorithm: |
+      1. Receive webhook POST
+      2. Extract paymentRef from webhook
+      3. Call API: GET /payments/{paymentRef}
+      4. Compare webhook data vs API response:
+         - orderId must match
+         - amount must match
+         - status must match
+      5. Check for duplicates (prevent replay)
+      6. Only then process payment
+    
+    critical_checks:
+      - api_verification: "MANDATORY - Always call getPaymentDetails()"
+      - order_id_match: "Prevent order ID switching attack"
+      - amount_match: "Prevent amount tampering"
+      - duplicate_check: "Prevent replay attack"
+    
+    logging:
+      level: "WARNING"
+      data: "IP address, timestamp, paymentRef, validation result"
+      never_log: ["wallet_id", "API keys", "card numbers"]
+
+  payment_ref_format:
+    length: 24
+    charset: "alphanumeric"
+    regex: "^[a-zA-Z0-9]{24}$"
+
+  rate_limiting:
+    webhook: "10 requests/minute per order_id"
+    api_init: "100 requests/minute per user"
+
+webhooks:
+  endpoint: "/konnect/webhook"
+  method: "POST"
+  
+  payload_example:
+    paymentRef: "6392d70408ac861bcea30337"
+    orderId: "2026-001"
+    amount: 285410
+    status: "completed"
+  
+  response:
+    success: "200 OK"
+    error: "400 Bad Request"
+  
+  retry_policy: "Konnect retries up to 3 times if non-200 response"
+
+rest_api:
+  base_path: "/api/v1/commerce/payment"
+  
+  endpoints:
+    - path: "/init"
+      method: "POST"
+      auth: "required"
+      rate_limit: "100/min per user"
+    
+    - path: "/status/{payment_ref}"
+      method: "GET"
+      auth: "required"
+      rate_limit: "100/min per user"
+    
+    - path: "/methods"
+      method: "GET"
+      auth: "required"
+      rate_limit: "100/min per user"
+  
+  response_format:
+    success:
+      success: true
+      data: {}
+      timestamp: "ISO8601"
+    
+    error:
+      success: false
+      error:
+        code: "ERROR_CODE"
+        message: "Human readable message"
+      timestamp: "ISO8601"
+
+integration_points:
+  drupal_commerce:
+    - "Payment gateway plugin"
+    - "Order entity integration"
+    - "Payment entity creation"
+  
+  projet_b_python:
+    - "REST API consumption"
+    - "Webhook verification"
+    - "Payment status polling"
+  
+  konnect_external:
+    - "Payment initialization API"
+    - "Payment details API"
+    - "Webhook notifications"
+
+testing:
+  test_mode:
+    enabled: true
+    base_url: "https://api.sandbox.konnect.network"
+    test_cards: "Provided by Konnect documentation"
+  
+  coverage_requirement: "90%"
+  
+  test_scenarios:
+    - "Successful payment flow"
+    - "Failed payment (card declined)"
+    - "Cancelled payment (user cancels)"
+    - "Expired payment (timeout)"
+    - "Webhook forgery attack (blocked)"
+    - "Order ID switching attack (blocked)"
+    - "Amount tampering attack (blocked)"
+    - "Replay attack (duplicate blocked)"
+
+version_history:
+  current: "2.0.0"
+  breaking_changes_from_1x: true
+  migration_required: true
+  deprecated_versions:
+    - "1.1.x"
+    - "1.0.x"

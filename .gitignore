@@ -1,0 +1,10 @@
+vendor/
+node_modules/
+.DS_Store
+*.swp
+*.swo
+.phpunit.result.cache
+/coverage/
+/build/
+*.tar.gz
+*.zip

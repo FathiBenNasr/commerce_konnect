@@ -1,0 +1,41 @@
+{
+  "name": "drupal/commerce_konnect",
+  "type": "drupal-module",
+  "description": "OWASP ASVS L2/L3 compliant Konnect payment gateway for Drupal Commerce",
+  "keywords": ["drupal", "commerce", "payment", "konnect", "tunisia", "owasp"],
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://www.drupal.org/project/commerce_konnect",
+  "support": {
+    "issues": "https://www.drupal.org/project/issues/commerce_konnect",
+    "source": "https://git.drupalcode.org/project/commerce_konnect"
+  },
+  "authors": [
+    {
+      "name": "Convergent Cloud Computing",
+      "email": "fbennasr@convergent.tn",
+      "role": "Maintainer"
+    }
+  ],
+  "require": {
+    "php": ">=8.2",
+    "drupal/core": "^10.3 || ^11.0 || ^12.0",
+    "drupal/commerce": "^3.2",
+    "drupal/commerce_payment": "^3.2",
+    "drupal/key": "^1.17",
+    "guzzlehttp/guzzle": "^7.8"
+  },
+  "require-dev": {
+    "drupal/core-dev": "^10.3 || ^11.0 || ^12.0",
+    "phpunit/phpunit": "^10.5",
+    "phpstan/phpstan": "^1.10",
+    "mglaman/phpstan-drupal": "^2.0",
+    "drupal/coder": "^8.3",
+    "squizlabs/php_codesniffer": "^3.8"
+  },
+  "autoload": {
+    "psr-4": {
+      "Drupal\\commerce_konnect\\": "src/"
+    }
+  },
+  "minimum-stability": "stable"
+}
