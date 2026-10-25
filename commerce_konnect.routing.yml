@@ -44,16 +44,22 @@ commerce_konnect.api.payment.init:
   defaults:
     _controller: '\Drupal\commerce_konnect\Controller\KonnectApiController::initPayment'
   methods: [POST]
+  # Owner check in the controller; authenticated customers only, CSRF header
+  # token required (a state-changing POST from a logged-in session).
   requirements:
-    _permission: 'access content'
+    _permission: 'access checkout'
+    _user_is_logged_in: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
 
 commerce_konnect.api.payment.status:
   path: '/api/v1/commerce/payment/status/{payment_ref}'
   defaults:
     _controller: '\Drupal\commerce_konnect\Controller\KonnectApiController::getPaymentStatus'
   methods: [GET]
+  # Owner check in the controller.
   requirements:
-    _permission: 'access content'
+    _permission: 'access checkout'
+    _user_is_logged_in: 'TRUE'
 
 commerce_konnect.api.payment.methods:
   path: '/api/v1/commerce/payment/methods'

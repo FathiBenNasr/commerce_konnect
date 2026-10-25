@@ -5,6 +5,46 @@ All notable changes to commerce_konnect are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.0] - 2026-10-25
+
+### Security
+- **A payment settles an order only if it is that order's payment.** The return
+  route and the webhook compared Konnect's amount, in millimes, with the order
+  total in dinars: an honest 100 TND payment (100000) was refused, and a
+  100-millime payment was accepted for a 100 TND order. The webhook never
+  compared the order, and nothing compared the currency or the receiving wallet.
+  One check, `SecurityValidator::verifyPaymentMatchesOrder()`, now serves the
+  return route, the webhook and the gateway plugin: order number, exact amount
+  in millimes (integer), currency, and our wallet — anything missing refuses.
+- **Payment API reserved to the order's owner.** `POST /api/v1/commerce/payment/init`
+  accepted anyone with "access content" (anonymous visitors included) for any
+  order, with return URLs from the request body. It now requires a logged-in
+  customer with "access checkout", the CSRF header token, and ownership of the
+  order; another customer's order answers like a missing one (404). The status
+  endpoint applies the same owner check. Body URLs are ignored.
+- **No URL built from the `Host` header.** Webhook, return and cancel URLs come
+  from the new *Public site URL* setting (HTTPS required) and match the actual
+  routes (`/konnect/return/{order}`, `/konnect/cancel/{order}`); the former
+  success URL `/konnect/return?payment_ref=…` matched no route.
+- **Konnect API key** sent as `x-api-key`, from the Key module (`konnect_api_key`);
+  without it no call leaves. Requests were sent unauthenticated.
+- Internal error messages are no longer returned to API clients; the expected
+  webhook signature prefix is no longer logged.
+
+### Removed
+- `src/Controller/KonnectControllers.php`, a dead duplicate of the three
+  controllers (same class names, webhook without signature check): a fatal
+  redeclaration if ever loaded.
+
+### Changed
+- `KonnectApiClient::initPayment()` no longer takes an `$options` argument;
+  `convertToMillimes()` becomes the public static `toMillimes()`.
+
+### Added
+- Standalone tests that run without Drupal (`php tests/run.php`):
+  `PaymentBindingTest`, `PaymentInitTest`, `ControllersUseBindingTest`, each
+  proven by mutation (`tests/mutations/paiement.json`).
+
 ## [3.1.0] - 2026-06-16
 
 ### Added

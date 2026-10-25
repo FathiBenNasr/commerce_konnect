@@ -35,7 +35,8 @@ drush cr
 3. Select **Konnect**
 4. Configure:
    - **Wallet ID**: Your Konnect wallet ID
-   - **API Key**: Your Konnect API key
+   - **Public site URL**: HTTPS base URL of the shop (since 3.2.0)
+   - **API Key**: in the Key module, id `konnect_api_key` (since 3.2.0)
    - **Mode**: Test or Live
 
 ## Security

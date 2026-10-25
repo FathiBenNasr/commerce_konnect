@@ -35,6 +35,7 @@ class Konnect extends OffsitePaymentGatewayBase {
   public function defaultConfiguration(): array {
     return [
       'wallet_id' => '',
+      'site_base_url' => '',
       'accepted_methods' => ['wallet', 'bank_card', 'e-DINAR'],
       'add_fees' => TRUE,
       'lifespan' => 60,
@@ -52,6 +53,14 @@ class Konnect extends OffsitePaymentGatewayBase {
       '#title' => $this->t('Wallet ID'),
       '#description' => $this->t('Your Konnect API wallet ID'),
       '#default_value' => $this->configuration['wallet_id'],
+      '#required' => TRUE,
+    ];
+
+    $form['site_base_url'] = [
+      '#type' => 'url',
+      '#title' => $this->t('Public site URL'),
+      '#description' => $this->t('HTTPS base URL of this site (for example https://shop.example.tn). The webhook, return and cancel URLs sent to Konnect are built from it, never from the request.'),
+      '#default_value' => $this->configuration['site_base_url'],
       '#required' => TRUE,
     ];
 
@@ -87,12 +96,27 @@ class Konnect extends OffsitePaymentGatewayBase {
   /**
    * {@inheritdoc}
    */
+  public function validateConfigurationForm(array &$form, FormStateInterface $form_state): void {
+    parent::validateConfigurationForm($form, $form_state);
+
+    $values = $form_state->getValue($form['#parents']);
+    // WHY: Konnect sends the customer back and posts the webhook to this URL;
+    // clear text would expose both.
+    if (!str_starts_with((string) ($values['site_base_url'] ?? ''), 'https://')) {
+      $form_state->setError($form['site_base_url'], $this->t('The public site URL must start with https://.'));
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function submitConfigurationForm(array &$form, FormStateInterface $form_state): void {
     parent::submitConfigurationForm($form, $form_state);
 
     if (!$form_state->getErrors()) {
       $values = $form_state->getValue($form['#parents']);
       $this->configuration['wallet_id'] = $values['wallet_id'];
+      $this->configuration['site_base_url'] = rtrim($values['site_base_url'], '/');
       $this->configuration['accepted_methods'] = array_values(array_filter($values['accepted_methods']));
       $this->configuration['add_fees'] = $values['add_fees'];
       $this->configuration['lifespan'] = $values['lifespan'];

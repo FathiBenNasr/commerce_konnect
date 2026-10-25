@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\commerce_konnect\Controller;
 
+use Drupal\commerce_order\Entity\OrderInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,42 +16,30 @@ class KonnectApiController extends ControllerBase {
 
   /**
    * Initializes a Konnect payment (POST /api/v1/commerce/payment/init).
+   *
+   * Only for the customer who owns the order. The return and cancel URLs are
+   * computed by KonnectApiClient: any URL in the request body is ignored.
    */
   public function initPayment(Request $request): JsonResponse {
     $data = json_decode($request->getContent(), TRUE);
+    $order_id = is_array($data)
+      ? filter_var($data['order_id'] ?? NULL, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+      : FALSE;
 
-    if (!isset($data['order_id'])) {
-      return new JsonResponse([
-        'success' => FALSE,
-        'error' => ['code' => 'VALIDATION_ERROR', 'message' => 'order_id required'],
-        'timestamp' => date('c'),
-      ], 422);
+    if ($order_id === FALSE) {
+      return $this->error('VALIDATION_ERROR', 'order_id required', 422);
     }
 
-    $order_storage = $this->entityTypeManager()->getStorage('commerce_order');
-    $order = $order_storage->load($data['order_id']);
-
-    if (!$order) {
-      return new JsonResponse([
-        'success' => FALSE,
-        'error' => ['code' => 'NOT_FOUND', 'message' => 'Order not found'],
-        'timestamp' => date('c'),
-      ], 404);
+    $order = $this->loadOwnedOrder(['order_id' => $order_id]);
+    if ($order === NULL) {
+      return $this->error('NOT_FOUND', 'Order not found', 404);
     }
 
     /** @var \Drupal\commerce_konnect\Service\KonnectApiClient $api_client */
     $api_client = \Drupal::service('commerce_konnect.api_client');
 
     try {
-      $options = [];
-      if (isset($data['return_url'])) {
-        $options['return_url'] = $data['return_url'];
-      }
-      if (isset($data['cancel_url'])) {
-        $options['cancel_url'] = $data['cancel_url'];
-      }
-
-      $result = $api_client->initPayment($order, $options);
+      $result = $api_client->initPayment($order);
 
       return new JsonResponse([
         'success' => TRUE,
@@ -63,16 +52,21 @@ class KonnectApiController extends ControllerBase {
       ]);
     }
     catch (\Exception $e) {
-      return new JsonResponse([
-        'success' => FALSE,
-        'error' => ['code' => 'INTERNAL_ERROR', 'message' => $e->getMessage()],
-        'timestamp' => date('c'),
-      ], 500);
+      // WHY: the exception text (Guzzle, configuration) stays in the log; the
+      // client gets a generic message (CWE-209).
+      $this->getLogger('commerce_konnect')->error('initPayment failed for order @order: @msg', [
+        '@order' => $order->id(),
+        '@msg' => $e->getMessage(),
+      ]);
+      return $this->error('INTERNAL_ERROR', 'Payment initialization failed', 500);
     }
   }
 
   /**
    * Returns payment status (GET /api/v1/commerce/payment/status/{payment_ref}).
+   *
+   * Only for the customer who owns the order the payment belongs to; any other
+   * caller gets the same 404 as for an unknown reference.
    */
   public function getPaymentStatus(string $payment_ref): JsonResponse {
     /** @var \Drupal\commerce_konnect\Service\KonnectApiClient $api_client */
@@ -80,26 +74,59 @@ class KonnectApiController extends ControllerBase {
 
     try {
       $payment_details = $api_client->getPaymentDetails($payment_ref);
-
-      return new JsonResponse([
-        'success' => TRUE,
-        'data' => [
-          'status' => $payment_details['status'],
-          'order_id' => $payment_details['orderId'],
-          'amount' => number_format($payment_details['amount'] / 1000, 3, '.', ''),
-          'currency' => $payment_details['token'],
-          'paid_at' => $payment_details['paidAt'] ?? NULL,
-        ],
-        'timestamp' => date('c'),
-      ]);
     }
     catch (\Exception $e) {
-      return new JsonResponse([
-        'success' => FALSE,
-        'error' => ['code' => 'NOT_FOUND', 'message' => 'Payment not found'],
-        'timestamp' => date('c'),
-      ], 404);
+      return $this->error('NOT_FOUND', 'Payment not found', 404);
     }
+
+    if ($this->loadOwnedOrder(['order_number' => (string) $payment_details['orderId']]) === NULL) {
+      return $this->error('NOT_FOUND', 'Payment not found', 404);
+    }
+
+    return new JsonResponse([
+      'success' => TRUE,
+      'data' => [
+        'status' => $payment_details['status'],
+        'order_id' => $payment_details['orderId'],
+        'amount' => number_format($payment_details['amount'] / 1000, 3, '.', ''),
+        'currency' => $payment_details['token'],
+        'paid_at' => $payment_details['paidAt'] ?? NULL,
+      ],
+      'timestamp' => date('c'),
+    ]);
+  }
+
+  /**
+   * The order matching $properties, if the current user owns it.
+   *
+   * WHY: one answer (NULL) for "does not exist" and "not yours", so the API is
+   * no oracle for enumerating orders (IDOR, CWE-639). Anonymous users own
+   * nothing here.
+   */
+  protected function loadOwnedOrder(array $properties): ?OrderInterface {
+    $account = $this->currentUser();
+    if ($account->isAnonymous()) {
+      return NULL;
+    }
+
+    $orders = $this->entityTypeManager()->getStorage('commerce_order')->loadByProperties($properties);
+    $order = reset($orders);
+    if (!$order instanceof OrderInterface || (int) $order->getCustomerId() !== (int) $account->id()) {
+      return NULL;
+    }
+
+    return $order;
+  }
+
+  /**
+   * A JSON error response.
+   */
+  protected function error(string $code, string $message, int $status): JsonResponse {
+    return new JsonResponse([
+      'success' => FALSE,
+      'error' => ['code' => $code, 'message' => $message],
+      'timestamp' => date('c'),
+    ], $status);
   }
 
   /**

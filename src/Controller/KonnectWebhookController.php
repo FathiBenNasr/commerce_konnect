@@ -102,7 +102,6 @@ final class KonnectWebhookController extends ControllerBase {
       $this->logSecurityEvent('Webhook rejected: Invalid signature', [
         'request_id' => $request_id,
         'ip' => $request->getClientIp(),
-        'signature' => substr($signature, 0, 20) . '...',
       ], 'critical');
 
       return new Response('Invalid signature', 403);
@@ -175,16 +174,18 @@ final class KonnectWebhookController extends ControllerBase {
       return new Response('Order not found', 404);
     }
 
-    // SECURITY 6: Verify amounts match.
-    if (!$this->verifyAmountMatch($payment_details, $order)) {
-      $this->logSecurityEvent('Amount mismatch in webhook', [
+    // SECURITY 6: the payment the API reports is bound to this order — order
+    // number, amount in millimes, currency and our receiving wallet. The order
+    // was loaded from the webhook's own orderId: without this check, a genuine
+    // payment for another order would settle this one.
+    if (!$this->securityValidator->verifyPaymentMatchesOrder($payment_details, $order)) {
+      $this->logSecurityEvent('Payment does not match order in webhook', [
         'request_id' => $request_id,
         'order_id' => $order_id,
-        'expected' => $order->getTotalPrice()->getNumber(),
-        'received' => $payment_details['amount'] ?? 'null',
+        'payment_ref' => $payment_ref,
       ], 'critical');
 
-      return new Response('Amount mismatch', 400);
+      return new Response('Payment mismatch', 400);
     }
 
     // SECURITY 7: Idempotency check.
@@ -324,28 +325,6 @@ final class KonnectWebhookController extends ControllerBase {
     }
 
     return TRUE;
-  }
-
-  /**
-   * Verify amount matches order total.
-   *
-   * @param array $payment_details
-   *   Payment details.
-   * @param \Drupal\commerce_order\Entity\OrderInterface $order
-   *   The order.
-   *
-   * @return bool
-   *   TRUE if match.
-   */
-  protected function verifyAmountMatch(array $payment_details, $order): bool {
-    if (!isset($payment_details['amount'])) {
-      return FALSE;
-    }
-
-    $expected = (float) $order->getTotalPrice()->getNumber();
-    $received = (float) $payment_details['amount'];
-
-    return abs($expected - $received) < 0.01;
   }
 
   /**

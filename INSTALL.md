@@ -64,8 +64,13 @@ drush cr
 In the gateway configuration form:
 
 **API Credentials**:
-- **Wallet ID**: Your Konnect wallet ID (24 chars alphanumeric)
-- **API Key**: Your Konnect API key (from Konnect dashboard)
+- **Wallet ID**: Your Konnect wallet ID (24 chars alphanumeric). Every payment
+  reported by Konnect must have been made to this wallet, or it is refused.
+- **Public site URL**: the HTTPS base URL of the shop (for example
+  `https://shop.example.tn`). The webhook, return and cancel URLs sent to Konnect
+  are built from it — never from the request's `Host` header. Required since 3.2.0.
+- **API Key**: stored in the Key module under the id `konnect_api_key` (sent as the
+  `x-api-key` header). Without it, no call to Konnect leaves. Required since 3.2.0.
 
 **Payment Flow**:
 - **Mode**: 

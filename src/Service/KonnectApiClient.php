@@ -40,9 +40,14 @@ class KonnectApiClient {
   protected string $apiBaseUrl;
 
   /**
-   * Wallet ID (API key).
+   * Receiving wallet ID.
    */
   protected string $walletId;
+
+  /**
+   * Public HTTPS base URL of this site, from configuration — never the request.
+   */
+  protected string $siteBaseUrl;
 
   /**
    * Constructor.
@@ -59,6 +64,9 @@ class KonnectApiClient {
     $config = $this->configFactory->get('commerce_payment.commerce_payment_gateway.konnect');
     $mode = $config->get('mode') ?? 'test';
     $this->walletId = $config->get('configuration.wallet_id') ?? '';
+    // WHY: the Host header is client-controlled; URLs sent to Konnect are built
+    // from configuration only (host header poisoning).
+    $this->siteBaseUrl = rtrim((string) ($config->get('configuration.site_base_url') ?? ''), '/');
 
     $this->apiBaseUrl = ($mode === 'live')
       ? 'https://api.konnect.network'
@@ -68,7 +76,11 @@ class KonnectApiClient {
   /**
    * Initialize payment with Konnect.
    */
-  public function initPayment(OrderInterface $order, array $options = []): array {
+  public function initPayment(OrderInterface $order): array {
+    if (!str_starts_with($this->siteBaseUrl, 'https://')) {
+      throw new KonnectApiException('Konnect gateway: site base URL is not configured (https:// required)');
+    }
+
     $billing_profile = $order->getBillingProfile();
     if (!$billing_profile) {
       throw new KonnectApiException('Order missing billing profile');
@@ -85,16 +97,16 @@ class KonnectApiClient {
     }
 
     $total_price = $order->getTotalPrice();
-    $amount_millimes = $this->convertToMillimes(
-      $total_price->getNumber(),
-      $total_price->getCurrencyCode()
-    );
+    $amount_millimes = self::toMillimes($total_price->getNumber());
 
     $order_number = $order->getOrderNumber();
-    $base_url = \Drupal::request()->getSchemeAndHttpHost();
-    $webhook_url = $base_url . '/konnect/webhook';
-    $success_url = $options['return_url'] ?? $base_url . '/konnect/return?payment_ref={payment_ref}';
-    $fail_url = $options['cancel_url'] ?? $base_url . '/checkout/' . $order->id() . '/payment';
+    // WHY: return and cancel URLs are computed here, never taken from the
+    // client (open redirect from a genuine Konnect page, CWE-601). They match
+    // the routes commerce_konnect.return and commerce_konnect.cancel; Konnect
+    // appends ?payment_ref=… to the success URL.
+    $webhook_url = $this->siteBaseUrl . '/konnect/webhook';
+    $success_url = $this->siteBaseUrl . '/konnect/return/' . $order->id();
+    $fail_url = $this->siteBaseUrl . '/konnect/cancel/' . $order->id();
 
     $config = $this->configFactory->get('commerce_payment.commerce_payment_gateway.konnect');
     $accepted_methods = $config->get('configuration.accepted_methods') ?? ['wallet', 'bank_card', 'e-DINAR'];
@@ -131,7 +143,7 @@ class KonnectApiClient {
         $response = $this->httpClient->request('POST', $url, [
           'json' => $payload,
           'timeout' => 10,
-          'headers' => ['Content-Type' => 'application/json'],
+          'headers' => $this->headers(),
         ]);
 
         $body = (string) $response->getBody();
@@ -181,7 +193,7 @@ class KonnectApiClient {
     try {
       $response = $this->httpClient->request('GET', $url, [
         'timeout' => 5,
-        'headers' => ['Content-Type' => 'application/json'],
+        'headers' => $this->headers(),
       ]);
 
       $body = (string) $response->getBody();
@@ -216,10 +228,35 @@ class KonnectApiClient {
   }
 
   /**
-   * Convert amount to millimes.
+   * Converts a dinar amount to millimes, the unit of the Konnect API.
+   *
+   * Public and static so that every comparison with a Konnect amount uses the
+   * very conversion that produced it.
    */
-  protected function convertToMillimes(string $amount, string $currency): int {
+  public static function toMillimes(string $amount): int {
     return (int) round((float) $amount * 1000);
+  }
+
+  /**
+   * The receiving wallet ID ('' when not configured).
+   */
+  public function getWalletId(): string {
+    return $this->walletId;
+  }
+
+  /**
+   * Request headers, with the API key from the Key module.
+   *
+   * @throws \Drupal\commerce_konnect\Exception\KonnectApiException
+   *   When the key is missing: no call leaves without authentication.
+   */
+  protected function headers(): array {
+    $key = \Drupal::service('key.repository')->getKey('konnect_api_key');
+    $api_key = $key ? (string) $key->getKeyValue() : '';
+    if ($api_key === '') {
+      throw new KonnectApiException('Konnect API key (Key module: konnect_api_key) is not configured');
+    }
+    return ['Content-Type' => 'application/json', 'x-api-key' => $api_key];
   }
 
 }

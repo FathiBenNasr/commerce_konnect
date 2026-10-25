@@ -1,0 +1,77 @@
+{
+ "montant en dinars": [
+  "src/Service/SecurityValidator.php",
+  "KonnectApiClient::toMillimes($total_price->getNumber())",
+  "(int) $total_price->getNumber()"
+ ],
+ "montant non entier accepté": [
+  "src/Service/SecurityValidator.php",
+  "is_int($payment_details['amount'] ?? NULL) ? $payment_details['amount'] : NULL",
+  "(int) ($payment_details['amount'] ?? 0)"
+ ],
+ "commande non liée": [
+  "src/Service/SecurityValidator.php",
+  "'orderId' => [(string) ($payment_details['orderId'] ?? ''), (string) $order->getOrderNumber()],",
+  ""
+ ],
+ "portefeuille non vérifié": [
+  "src/Service/SecurityValidator.php",
+  "'receiverWallet' => [self::receiverWallet($payment_details), $this->apiClient->getWalletId()],",
+  ""
+ ],
+ "devise non vérifiée": [
+  "src/Service/SecurityValidator.php",
+  "'token' => [(string) ($payment_details['token'] ?? ''), (string) $total_price->getCurrencyCode()],",
+  ""
+ ],
+ "portefeuille vide accepté": [
+  "src/Service/SecurityValidator.php",
+  "if ($expected === '' || $got !== $expected) {",
+  "if ($got !== $expected) {"
+ ],
+ "URL tirée de Host": [
+  "src/Service/KonnectApiClient.php",
+  "$success_url = $this->siteBaseUrl . '/konnect/return/' . $order->id();",
+  "$success_url = \\Drupal::request()->getSchemeAndHttpHost() . '/konnect/return/' . $order->id();"
+ ],
+ "URL http acceptée": [
+  "src/Service/KonnectApiClient.php",
+  "if (!str_starts_with($this->siteBaseUrl, 'https://')) {",
+  "if ($this->siteBaseUrl === '') {"
+ ],
+ "appel sans clé d'API": [
+  "src/Service/KonnectApiClient.php",
+  "if ($api_key === '') {",
+  "if (FALSE) {"
+ ],
+ "commande d'autrui": [
+  "src/Controller/KonnectApiController.php",
+  "|| (int) $order->getCustomerId() !== (int) $account->id()",
+  ""
+ ],
+ "anonyme accepté": [
+  "src/Controller/KonnectApiController.php",
+  "if ($account->isAnonymous()) {",
+  "if (FALSE) {"
+ ],
+ "message interne renvoyé": [
+  "src/Controller/KonnectApiController.php",
+  "return $this->error('INTERNAL_ERROR', 'Payment initialization failed', 500);",
+  "return $this->error('INTERNAL_ERROR', $e->getMessage(), 500);"
+ ],
+ "statut d'autrui": [
+  "src/Controller/KonnectApiController.php",
+  "if ($this->loadOwnedOrder(['order_number' => (string) $payment_details['orderId']]) === NULL) {",
+  "if (FALSE) {"
+ ],
+ "webhook sans liaison": [
+  "src/Controller/KonnectWebhookController.php",
+  "if (!$this->securityValidator->verifyPaymentMatchesOrder($payment_details, $order)) {",
+  "if (FALSE) {"
+ ],
+ "retour sans liaison": [
+  "src/Controller/KonnectReturnController.php",
+  "if (!$this->securityValidator->verifyPaymentMatchesOrder($payment_details, $order)) {",
+  "if (FALSE) {"
+ ]
+}

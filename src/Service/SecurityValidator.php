@@ -64,26 +64,8 @@ class SecurityValidator {
       return FALSE;
     }
 
-    // Step 3: Verify orderId matches.
-    $expected_order_id = $order->getOrderNumber();
-    if ($payment_details['orderId'] !== $expected_order_id) {
-      $this->logger->warning('SECURITY: Order ID mismatch. Expected: @expected, Got: @got', [
-        '@expected' => $expected_order_id,
-        '@got' => $payment_details['orderId'],
-      ]);
-      return FALSE;
-    }
-
-    // Step 4: Calculate expected amount.
-    $total_price = $order->getTotalPrice();
-    $expected_amount = (int) round((float) $total_price->getNumber() * 1000);
-
-    // Step 5: Verify amount matches.
-    if ($payment_details['amount'] !== $expected_amount) {
-      $this->logger->warning('SECURITY: Amount mismatch. Expected: @expected, Got: @got', [
-        '@expected' => $expected_amount,
-        '@got' => $payment_details['amount'],
-      ]);
+    // Steps 3-5: the payment Konnect reports is the one this order asked for.
+    if (!$this->verifyPaymentMatchesOrder($payment_details, $order)) {
       return FALSE;
     }
 
@@ -105,6 +87,66 @@ class SecurityValidator {
     // Step 8: All checks passed.
     $this->logger->info('Webhook validated successfully: @ref', ['@ref' => $payment_ref]);
     return TRUE;
+  }
+
+  /**
+   * Binds a payment, as reported by the Konnect API, to an order.
+   *
+   * The single check used by the return route, the webhook and the gateway
+   * plugin. Every field must match; anything missing refuses (fail closed):
+   * - orderId: the order number sent by KonnectApiClient::initPayment();
+   * - amount: in millimes, as sent — the order total is in dinars;
+   * - token: the order currency;
+   * - receiver wallet: ours, or a payment made to the attacker's own wallet
+   *   under our order number would settle the order.
+   *
+   * @param array $payment_details
+   *   The "payment" object returned by KonnectApiClient::getPaymentDetails().
+   * @param \Drupal\commerce_order\Entity\OrderInterface $order
+   *   The order the payment claims to settle.
+   *
+   * @return bool
+   *   TRUE only if the payment is for this order, this amount, this currency
+   *   and our wallet.
+   */
+  public function verifyPaymentMatchesOrder(array $payment_details, OrderInterface $order): bool {
+    $total_price = $order->getTotalPrice();
+    if ($total_price === NULL) {
+      return FALSE;
+    }
+
+    $checks = [
+      'orderId' => [(string) ($payment_details['orderId'] ?? ''), (string) $order->getOrderNumber()],
+      'amount' => [
+        is_int($payment_details['amount'] ?? NULL) ? $payment_details['amount'] : NULL,
+        KonnectApiClient::toMillimes($total_price->getNumber()),
+      ],
+      'token' => [(string) ($payment_details['token'] ?? ''), (string) $total_price->getCurrencyCode()],
+      'receiverWallet' => [self::receiverWallet($payment_details), $this->apiClient->getWalletId()],
+    ];
+
+    foreach ($checks as $field => [$got, $expected]) {
+      if ($expected === '' || $got !== $expected) {
+        $this->logger->warning('SECURITY: Konnect payment @field mismatch for order @order', [
+          '@field' => $field,
+          '@order' => $order->id(),
+        ]);
+        return FALSE;
+      }
+    }
+
+    return TRUE;
+  }
+
+  /**
+   * The receiver wallet id of a payment, whichever shape the API returns.
+   */
+  protected static function receiverWallet(array $payment_details): ?string {
+    $wallet = $payment_details['receiverWalletId'] ?? $payment_details['receiverWallet'] ?? NULL;
+    if (is_array($wallet)) {
+      $wallet = $wallet['_id'] ?? $wallet['id'] ?? NULL;
+    }
+    return is_string($wallet) ? $wallet : NULL;
   }
 
   /**
@@ -183,10 +225,9 @@ class SecurityValidator {
     // Step 3: Timing-safe comparison (prevents timing attacks).
     // CRITICAL: Use hash_equals() NOT == for security.
     if (!hash_equals($expected_signature, $received_signature)) {
-      $this->logger->warning('SECURITY: Invalid webhook signature', [
-        'expected_prefix' => substr($expected_signature, 0, 10),
-        'received_prefix' => substr($received_signature, 0, 10),
-      ]);
+      // WHY: no part of the expected signature in the log — it is derived from
+      // the secret, and a log reader must not get closer to forging one.
+      $this->logger->warning('SECURITY: Invalid webhook signature');
       return FALSE;
     }
 

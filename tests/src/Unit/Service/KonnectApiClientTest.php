@@ -192,35 +192,21 @@ class KonnectApiClientTest extends UnitTestCase {
   /**
    * Test amount conversion TND.
    *
-   * @covers ::convertToMillimes
+   * @covers ::toMillimes
    */
   public function testAmountConversionTND(): void {
-    $reflection = new \ReflectionClass($this->apiClient);
-    $method = $reflection->getMethod('convertToMillimes');
-    $method->setAccessible(TRUE);
-
-    $result = $method->invoke($this->apiClient, '285.410', 'TND');
-    $this->assertEquals(285410, $result);
-
-    $result = $method->invoke($this->apiClient, '100.500', 'TND');
-    $this->assertEquals(100500, $result);
-
-    $result = $method->invoke($this->apiClient, '0.001', 'TND');
-    $this->assertEquals(1, $result);
+    $this->assertEquals(285410, KonnectApiClient::toMillimes('285.410'));
+    $this->assertEquals(100500, KonnectApiClient::toMillimes('100.500'));
+    $this->assertEquals(1, KonnectApiClient::toMillimes('0.001'));
   }
 
   /**
    * Test amount conversion EUR.
    *
-   * @covers ::convertToMillimes
+   * @covers ::toMillimes
    */
   public function testAmountConversionEUR(): void {
-    $reflection = new \ReflectionClass($this->apiClient);
-    $method = $reflection->getMethod('convertToMillimes');
-    $method->setAccessible(TRUE);
-
-    $result = $method->invoke($this->apiClient, '100.50', 'EUR');
-    $this->assertEquals(100500, $result);
+    $this->assertEquals(100500, KonnectApiClient::toMillimes('100.50'));
   }
 
   /**

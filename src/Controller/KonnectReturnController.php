@@ -126,34 +126,23 @@ final class KonnectReturnController extends ControllerBase {
       ]);
     }
 
-    // SECURITY: Verify payment amount matches order total.
-    if (!$this->verifyPaymentAmount($payment_details, $order)) {
-      $this->logSecurityEvent('Payment amount mismatch', [
+    // SECURITY: the payment is bound to this order — order number, amount in
+    // millimes, currency and our receiving wallet (SecurityValidator, the one
+    // check shared with the webhook and the gateway plugin).
+    if (!$this->securityValidator->verifyPaymentMatchesOrder($payment_details, $order)) {
+      $this->logSecurityEvent('Payment does not match order', [
         'payment_ref' => $payment_ref,
         'order_id' => $order->id(),
-        'expected' => $order->getTotalPrice()->getNumber(),
-        'received' => $payment_details['amount'] ?? 'null',
       ]);
 
       $this->messenger()->addError(
-        $this->t('Payment amount mismatch. Please contact support.')
+        $this->t('Payment verification failed. Please contact support.')
       );
 
       return $this->redirect('commerce_checkout.form', [
         'commerce_order' => $order->id(),
         'step' => 'payment',
       ]);
-    }
-
-    // SECURITY: Verify order ID matches.
-    if (!$this->verifyOrderId($payment_details, $order)) {
-      $this->logSecurityEvent('Order ID mismatch', [
-        'payment_ref' => $payment_ref,
-        'order_id' => $order->id(),
-        'payment_order_id' => $payment_details['orderId'] ?? 'null',
-      ]);
-
-      throw new AccessDeniedHttpException('Order ID mismatch');
     }
 
     // Process payment based on VERIFIED status from API.
@@ -242,52 +231,6 @@ final class KonnectReturnController extends ControllerBase {
 
     // Konnect payment references: alphanumeric + dashes, 10-100 chars.
     return (bool) preg_match('/^[A-Za-z0-9\-]{10,100}$/', $payment_ref);
-  }
-
-  /**
-   * Verify payment amount matches order total.
-   *
-   * @param array $payment_details
-   *   Payment details from API.
-   * @param \Drupal\commerce_order\Entity\OrderInterface $order
-   *   The order.
-   *
-   * @return bool
-   *   TRUE if amounts match.
-   */
-  protected function verifyPaymentAmount(array $payment_details, OrderInterface $order): bool {
-    if (!isset($payment_details['amount'])) {
-      return FALSE;
-    }
-
-    $expected_amount = $order->getTotalPrice()->getNumber();
-    $received_amount = (string) $payment_details['amount'];
-
-    // Convert to float for comparison (handle minor rounding).
-    $expected_float = (float) $expected_amount;
-    $received_float = (float) $received_amount;
-
-    // Allow 0.01 difference for rounding.
-    return abs($expected_float - $received_float) < 0.01;
-  }
-
-  /**
-   * Verify order ID matches.
-   *
-   * @param array $payment_details
-   *   Payment details from API.
-   * @param \Drupal\commerce_order\Entity\OrderInterface $order
-   *   The order.
-   *
-   * @return bool
-   *   TRUE if order IDs match.
-   */
-  protected function verifyOrderId(array $payment_details, OrderInterface $order): bool {
-    if (!isset($payment_details['orderId'])) {
-      return FALSE;
-    }
-
-    return $payment_details['orderId'] === $order->id();
   }
 
   /**
