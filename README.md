@@ -66,7 +66,7 @@ See `docs/SECURITY.md` for details.
 
 ## Support
 
-**Email**: fbennasr@convergent.tn  
+**Email**: contact@convergent.tn  
 **Issues**: https://www.drupal.org/project/issues/commerce_konnect
 
 ## License

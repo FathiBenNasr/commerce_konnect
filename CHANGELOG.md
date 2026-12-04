@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.2.0] - 2026-10-25
 
+### Documentation
+- Contact and security reports go to the published address, contact@convergent.tn.
+- Internal hand-off notes removed from the repository.
+
 ### Security
 - **A payment settles an order only if it is that order's payment.** The return
   route and the webhook compared Konnect's amount, in millimes, with the order

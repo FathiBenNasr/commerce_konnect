@@ -202,9 +202,9 @@ Before going live:
 
 **Issues**: 
 - Drupal.org: https://www.drupal.org/project/issues/commerce_konnect
-- Email: fbennasr@convergent.tn
+- Email: contact@convergent.tn
 
-**Security**: Report vulnerabilities to fbennasr@convergent.tn (PGP key available on request)
+**Security**: Report vulnerabilities to contact@convergent.tn (PGP key available on request)
 
 ---
 

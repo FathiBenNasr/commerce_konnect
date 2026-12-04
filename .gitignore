@@ -27,3 +27,6 @@ Thumbs.db
 *.key
 .env
 .env.*
+
+# Notes de travail internes, jamais publiées
+/notes-internes/

@@ -394,7 +394,7 @@ Konnect provides test cards in Sandbox mode. See Konnect documentation.
 
 ## 🆘 Support
 
-**API Issues**: fbennasr@convergent.tn  
+**API Issues**: contact@convergent.tn  
 **Documentation**: https://www.drupal.org/docs/contributed-modules/commerce-konnect
 
 ---

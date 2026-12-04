@@ -205,7 +205,7 @@ $base_url = \Drupal::request()->getSchemeAndHttpHost();
 
 ## 📞 SECURITY CONTACT
 
-**Vulnerabilities**: fbennasr@convergent.tn  
+**Vulnerabilities**: contact@convergent.tn  
 **Response Time**: 24-48 hours  
 **PGP Key**: Available on request
 

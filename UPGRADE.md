@@ -136,7 +136,7 @@ drush cr
 
 ## Support
 
-Issues? Contact: fbennasr@convergent.tn
+Issues? Contact: contact@convergent.tn
 
 ---
 

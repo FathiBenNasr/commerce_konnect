@@ -1,7 +1,7 @@
 # Security - commerce_konnect v2.0.0
 
 **Last Updated**: 2026-01-10  
-**Security Contact**: fbennasr@convergent.tn
+**Security Contact**: contact@convergent.tn
 
 ---
 
@@ -376,7 +376,7 @@ Set up alerts for:
 
 ## 🚨 Reporting Security Vulnerabilities
 
-**Contact**: fbennasr@convergent.tn  
+**Contact**: contact@convergent.tn  
 **Response Time**: 24-48 hours  
 **PGP Key**: Available on request
 
