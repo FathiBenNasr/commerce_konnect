@@ -1,6 +1,6 @@
 name: 'Konnect Payment Gateway'
 type: module
-description: 'OWASP ASVS L2/L3 compliant Konnect payment gateway for Drupal Commerce'
+description: 'Konnect payment gateway for Drupal Commerce'
 package: Commerce (contrib)
 core_version_requirement: ^10.3 || ^11 || ^12
 dependencies:

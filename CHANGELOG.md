@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Documentation
 - Contact and security reports go to the published address, contact@convergent.tn.
 - Internal hand-off notes removed from the repository.
+- Documentation to the Convergent standard: README in French and English, administration guide,
+  architecture (Mermaid), security (entry points, personal data, threats), SECURITY.md.
+- Module description no longer claims an OWASP ASVS certification.
 
 ### Security
 - **A payment settles an order only if it is that order's payment.** The return

@@ -1,0 +1,7 @@
+# Profil de documentation, lu par audit_doc.py (dépôt convergent-modele-doc).
+profil = "greffon"
+parent = "aucun"
+interface = false        # un formulaire de réglage dans Commerce, aucun écran propre
+modele_donnees = false   # aucune table : le module s'appuie sur les entités de Commerce
+licence = "GPL-2.0-or-later"
+licence_motif = "Module Drupal : la licence de Drupal (GPL-2.0-or-later) s'impose à ses modules."

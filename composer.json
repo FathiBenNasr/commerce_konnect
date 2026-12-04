@@ -1,7 +1,7 @@
 {
   "name": "drupal/commerce_konnect",
   "type": "drupal-module",
-  "description": "OWASP ASVS L2/L3 compliant Konnect payment gateway for Drupal Commerce",
+  "description": "Konnect payment gateway for Drupal Commerce",
   "keywords": ["drupal", "commerce", "payment", "konnect", "tunisia", "owasp"],
   "license": "GPL-2.0-or-later",
   "homepage": "https://www.drupal.org/project/commerce_konnect",
