@@ -15,6 +15,13 @@ services:
       - '@entity_type.manager'
       - '@logger.factory'
 
+  # Records a verified payment once — per-order lock (K1, 2026-12-14)
+  commerce_konnect.payment_recorder:
+    class: Drupal\commerce_konnect\Service\PaymentRecorder
+    arguments:
+      - '@entity_type.manager'
+      - '@lock'
+
   # Payment Reference Generator
   commerce_konnect.payment_reference:
     class: Drupal\commerce_konnect\Service\PaymentReferenceGenerator

@@ -111,6 +111,21 @@ final class PaymentInitTest extends TestCase
         self::assertSame('https://shop.example.tn/konnect/cancel/12', $payload['failUrl']);
     }
 
+    /** K3: a paid or cancelled order opens no new Konnect session. */
+    public function testOnlyADraftUnpaidOrderIsPayable(): void
+    {
+        foreach ([['completed', false], ['canceled', false], ['draft', true]] as [$state, $paid]) {
+            $this->client();
+            \Drupal\Core\Controller\ControllerBase::$account = new \StubAccount(7);
+            \Drupal\Core\Controller\ControllerBase::$entityTypeManager = new \StubEntityTypeManager([
+                new \StubOrder(12, 'GTH-1001', '100.000', 7, 'TND', $state, $paid),
+            ]);
+            $response = (new KonnectApiController())->initPayment(new Request(\json_encode(['order_id' => 12])));
+            self::assertSame(409, $response->getStatusCode(), "{$state}/" . ($paid ? 'paid' : 'unpaid'));
+            self::assertCount(0, $this->http->requests, 'Konnect called for an unpayable order');
+        }
+    }
+
     /** Another customer's order answers exactly like a missing one. */
     public function testAnotherCustomersOrderIs404(): void
     {

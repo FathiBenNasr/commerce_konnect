@@ -38,6 +38,25 @@ namespace Drupal\commerce_order\Entity {
             public function getCustomerId();
             public function getEmail();
             public function getBillingProfile();
+            public function getState();
+            public function isPaid();
+        }
+    }
+}
+
+namespace Drupal\Core\Entity {
+    if (!\interface_exists(EntityTypeManagerInterface::class)) {
+        interface EntityTypeManagerInterface { public function getStorage($entity_type_id); }
+    }
+}
+
+namespace Drupal\Core\Lock {
+    if (!\interface_exists(LockBackendInterface::class)) {
+        interface LockBackendInterface
+        {
+            public function acquire($name, $timeout = 30.0);
+            public function wait($name, $delay = 30);
+            public function release($name);
         }
     }
 }
@@ -135,7 +154,17 @@ namespace {
             private string $total,
             private int $customer = 7,
             private string $currency = 'TND',
+            private string $state = 'draft',
+            private bool $paid = false,
         ) {}
+        public function getState()
+        {
+            return new class ($this->state) {
+                public function __construct(private string $s) {}
+                public function getId(): string { return $this->s; }
+            };
+        }
+        public function isPaid() { return $this->paid; }
         public function id() { return $this->id; }
         public function getOrderNumber() { return $this->number; }
         public function getTotalPrice() { return new \StubPrice($this->total, $this->currency); }

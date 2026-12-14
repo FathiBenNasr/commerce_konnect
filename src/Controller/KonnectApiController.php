@@ -35,6 +35,12 @@ class KonnectApiController extends ControllerBase {
       return $this->error('NOT_FOUND', 'Order not found', 404);
     }
 
+    // K3 (2026-12-14): only an order still in checkout and not yet paid opens a
+    // Konnect session — no second payment of a paid order, none for a cancelled one.
+    if ($order->getState()->getId() !== 'draft' || $order->isPaid()) {
+      return $this->error('ORDER_NOT_PAYABLE', 'Order cannot be paid', 409);
+    }
+
     /** @var \Drupal\commerce_konnect\Service\KonnectApiClient $api_client */
     $api_client = \Drupal::service('commerce_konnect.api_client');
 

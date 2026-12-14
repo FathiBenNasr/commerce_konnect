@@ -73,5 +73,60 @@
   "src/Controller/KonnectReturnController.php",
   "if (!$this->securityValidator->verifyPaymentMatchesOrder($payment_details, $order)) {",
   "if (FALSE) {"
+ ],
+ "K1 verrou retiré": [
+  "src/Service/PaymentRecorder.php",
+  "    if (!$this->lock->acquire($name, self::LOCK_TIMEOUT)) {\n      $this->lock->wait",
+  "    if (FALSE && !$this->lock->acquire($name, self::LOCK_TIMEOUT)) {\n      $this->lock->wait"
+ ],
+ "K1 pas de revérification sous verrou": [
+  "src/Service/PaymentRecorder.php",
+  "      if (!empty($existing)) {\n        return NULL;",
+  "      if (FALSE) {\n        return NULL;"
+ ],
+ "K1 verrou occupé ignoré": [
+  "src/Service/PaymentRecorder.php",
+  "        throw new \\RuntimeException('Konnect: payment of order '",
+  "        if (FALSE) throw new \\RuntimeException('Konnect: payment of order '"
+ ],
+ "K1 verrou non libéré": [
+  "src/Service/PaymentRecorder.php",
+  "    finally {\n      $this->lock->release($name);\n    }",
+  "    finally {\n    }"
+ ],
+ "K1 retour crée lui-même": [
+  "src/Controller/KonnectReturnController.php",
+  "$payment = $this->paymentRecorder->recordCompleted(",
+  "$payment = $payment_storage->create([]); $x = $this->paymentRecorder->recordCompleted("
+ ],
+ "K2 webhook 200 sur échec API": [
+  "src/Controller/KonnectWebhookController.php",
+  "return new Response('API verification failed', 503);",
+  "return new Response('API verification failed', 200);"
+ ],
+ "K3 commande payée acceptée": [
+  "src/Controller/KonnectApiController.php",
+  "if ($order->getState()->getId() !== 'draft' || $order->isPaid()) {",
+  "if ($order->getState()->getId() !== 'draft') {"
+ ],
+ "K3 état ignoré": [
+  "src/Controller/KonnectApiController.php",
+  "if ($order->getState()->getId() !== 'draft' || $order->isPaid()) {",
+  "if ($order->isPaid()) {"
+ ],
+ "K5 http accepté": [
+  "src/Service/SecurityLoggerService.php",
+  "&& strtolower($parts['scheme'] ?? '') === 'https'",
+  "&& in_array(strtolower($parts['scheme'] ?? ''), ['https', 'http'], TRUE)"
+ ],
+ "K5 identifiants dans l'URL acceptés": [
+  "src/Service/SecurityLoggerService.php",
+  "      && !isset($parts['user'])\n",
+  "\n"
+ ],
+ "K5 redirections suivies": [
+  "src/Service/SecurityLoggerService.php",
+  "CURLOPT_FOLLOWLOCATION, FALSE",
+  "CURLOPT_FOLLOWLOCATION, TRUE"
  ]
 }

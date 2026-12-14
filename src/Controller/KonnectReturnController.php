@@ -45,6 +45,13 @@ final class KonnectReturnController extends ControllerBase {
   protected $securityValidator;
 
   /**
+   * Records a verified payment once (per-order lock).
+   *
+   * @var \Drupal\commerce_konnect\Service\PaymentRecorder
+   */
+  protected $paymentRecorder;
+
+  /**
    * {@inheritdoc}
    *
    * PSR-12: Method visibility MUST be declared
@@ -53,6 +60,7 @@ final class KonnectReturnController extends ControllerBase {
     $instance = new static();
     $instance->apiClient = $container->get('commerce_konnect.api_client');
     $instance->securityValidator = $container->get('commerce_konnect.security_validator');
+    $instance->paymentRecorder = $container->get('commerce_konnect.payment_recorder');
     return $instance;
   }
 
@@ -250,15 +258,16 @@ final class KonnectReturnController extends ControllerBase {
     string $payment_ref,
     array $payment_details
   ): void {
-    $payment_storage = $this->entityTypeManager()->getStorage('commerce_payment');
+    // K1 (2026-12-14): one locked step shared with the webhook and the plugin,
+    // so that a simultaneous webhook cannot record the same payment twice.
+    $payment = $this->paymentRecorder->recordCompleted(
+      $order,
+      $payment_ref,
+      (string) $order->get('payment_gateway')->target_id,
+      $this->time()->getRequestTime()
+    );
 
-    // Check if payment already exists.
-    $existing_payments = $payment_storage->loadByProperties([
-      'order_id' => $order->id(),
-      'remote_id' => $payment_ref,
-    ]);
-
-    if (!empty($existing_payments)) {
+    if ($payment === NULL) {
       // Payment already processed.
       $this->logSecurityEvent('Duplicate payment attempt', [
         'payment_ref' => $payment_ref,
@@ -266,21 +275,6 @@ final class KonnectReturnController extends ControllerBase {
       ]);
       return;
     }
-
-    // Create payment entity.
-    /** @var \Drupal\commerce_payment\Entity\PaymentInterface $payment */
-    $payment = $payment_storage->create([
-      'state' => 'completed',
-      'amount' => $order->getTotalPrice(),
-      'payment_gateway' => $order->get('payment_gateway')->target_id,
-      'order_id' => $order->id(),
-      'remote_id' => $payment_ref,
-      'remote_state' => 'completed',
-      'authorized' => $this->time()->getRequestTime(),
-      'completed' => $this->time()->getRequestTime(),
-    ]);
-
-    $payment->save();
 
     // Log successful payment.
     $this->logSecurityEvent('Payment completed successfully', [

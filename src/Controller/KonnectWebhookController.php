@@ -43,12 +43,20 @@ final class KonnectWebhookController extends ControllerBase {
   protected $securityValidator;
 
   /**
+   * Records a verified payment once (per-order lock).
+   *
+   * @var \Drupal\commerce_konnect\Service\PaymentRecorder
+   */
+  protected $paymentRecorder;
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): self {
     $instance = new static();
     $instance->apiClient = $container->get('commerce_konnect.api_client');
     $instance->securityValidator = $container->get('commerce_konnect.security_validator');
+    $instance->paymentRecorder = $container->get('commerce_konnect.payment_recorder');
     return $instance;
   }
 
@@ -144,8 +152,9 @@ final class KonnectWebhookController extends ControllerBase {
         'error' => $e->getMessage(),
       ], 'error');
 
-      // Return 200 to prevent retries (logged for investigation).
-      return new Response('API verification failed', 200);
+      // K2 (2026-12-14): 503, so that Konnect retries. A 200 here dropped a real
+      // payment for good whenever the customer never came back to the return URL.
+      return new Response('API verification failed', 503);
     }
 
     // SECURITY 5: Verify webhook data matches API response.
@@ -340,21 +349,13 @@ final class KonnectWebhookController extends ControllerBase {
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
   protected function processWebhookPayment($order, string $payment_ref, array $payment_details): void {
-    $payment_storage = $this->entityTypeManager()->getStorage('commerce_payment');
-
-    /** @var \Drupal\commerce_payment\Entity\PaymentInterface $payment */
-    $payment = $payment_storage->create([
-      'state' => 'completed',
-      'amount' => $order->getTotalPrice(),
-      'payment_gateway' => $order->get('payment_gateway')->target_id,
-      'order_id' => $order->id(),
-      'remote_id' => $payment_ref,
-      'remote_state' => 'completed',
-      'authorized' => $this->time()->getRequestTime(),
-      'completed' => $this->time()->getRequestTime(),
-    ]);
-
-    $payment->save();
+    // K1 (2026-12-14): the same locked step as the return route.
+    $this->paymentRecorder->recordCompleted(
+      $order,
+      $payment_ref,
+      (string) $order->get('payment_gateway')->target_id,
+      $this->time()->getRequestTime()
+    );
   }
 
   /**

@@ -147,23 +147,10 @@ class Konnect extends OffsitePaymentGatewayBase {
     $payment_details = $api_client->getPaymentDetails($payment_ref);
 
     if ($payment_details['status'] === 'completed') {
-      $payment_storage = $this->entityTypeManager->getStorage('commerce_payment');
-      $payments = $payment_storage->loadByProperties([
-        'order_id' => $order->id(),
-        'remote_id' => $payment_ref,
-      ]);
-
-      if (empty($payments)) {
-        $payment = $payment_storage->create([
-          'state' => 'completed',
-          'amount' => $order->getTotalPrice(),
-          'payment_gateway' => $this->entityId,
-          'order_id' => $order->id(),
-          'remote_id' => $payment_ref,
-          'remote_state' => $payment_details['status'],
-        ]);
-        $payment->save();
-      }
+      // K1 (2026-12-14): the same locked step as the return route and the webhook.
+      /** @var \Drupal\commerce_konnect\Service\PaymentRecorder $recorder */
+      $recorder = \Drupal::service('commerce_konnect.payment_recorder');
+      $recorder->recordCompleted($order, $payment_ref, (string) $this->entityId, \Drupal::time()->getRequestTime());
     }
   }
 

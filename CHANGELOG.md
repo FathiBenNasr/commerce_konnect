@@ -5,6 +5,29 @@ All notable changes to commerce_konnect are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.3.0] - 2026-12-14
+
+### Security
+- **A payment is recorded once.** The customer's return, the webhook and the
+  gateway's `onReturn` each checked for an existing payment and then created
+  one: when the return and the webhook arrived together, the order could get
+  two completed payments for its full total. All three now go through one
+  service, `commerce_konnect.payment_recorder`, which checks and saves under a
+  per-order lock (`@lock`). A lock held too long by another request makes the
+  call fail, so that the customer or Konnect retries.
+- **The webhook asks for a retry when Konnect's API cannot be reached** (503,
+  was 200): a real payment was lost whenever the customer did not come back
+  to the shop.
+- **Only an order still in checkout and unpaid opens a Konnect session**:
+  `POST /api/v1/commerce/payment/init` answers 409 for a paid, completed or cancelled order.
+- **Security events leave only over https**: the ELK and Splunk URLs must be
+  `https://` without credentials; cURL is pinned to https, without redirects
+  (the Splunk token would follow them).
+
+### Upgrade
+- New service `commerce_konnect.payment_recorder`: clear the caches
+  (`drush cr`) after copying the module.
+
 ## [3.2.0] - 2026-10-25
 
 ### Documentation

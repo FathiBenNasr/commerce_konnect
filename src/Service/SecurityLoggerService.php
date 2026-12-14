@@ -199,8 +199,13 @@ final class SecurityLoggerService {
       'context' => $context,
     ];
 
+    if (!self::isShippableUrl((string) $elk_url)) {
+      return;
+    }
+
     // Ship via HTTP POST
     $ch = curl_init($elk_url);
+    self::restrictToHttps($ch);
     curl_setopt($ch, CURLOPT_POST, TRUE);
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
@@ -208,6 +213,36 @@ final class SecurityLoggerService {
     curl_setopt($ch, CURLOPT_TIMEOUT, 5);
     curl_exec($ch);
     curl_close($ch);
+  }
+
+  /**
+   * Whether a configured log collector URL may receive security events.
+   *
+   * WHY (K5, 2026-12-14): the events carry IP addresses, user ids and payment
+   * references, and the Splunk call carries its token. Over http:// they travel
+   * in clear; with credentials in the URL they end up in logs. https:// with a
+   * host and no userinfo only.
+   */
+  public static function isShippableUrl(string $url): bool {
+    $parts = parse_url($url);
+    return is_array($parts)
+      && strtolower($parts['scheme'] ?? '') === 'https'
+      && ($parts['host'] ?? '') !== ''
+      && !isset($parts['user'])
+      && !isset($parts['pass']);
+  }
+
+  /**
+   * HTTPS only, no redirect: a redirect would carry the token elsewhere.
+   *
+   * @param \CurlHandle $ch
+   *   The cURL handle.
+   */
+  private static function restrictToHttps(\CurlHandle $ch): void {
+    curl_setopt($ch, CURLOPT_PROTOCOLS_STR, 'https');
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, FALSE);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, TRUE);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
   }
 
   /**
@@ -223,7 +258,7 @@ final class SecurityLoggerService {
     $splunk_url = $config->get('splunk_url');
     $splunk_token = $config->get('splunk_token');
 
-    if (!$splunk_url || !$splunk_token) {
+    if (!$splunk_url || !$splunk_token || !self::isShippableUrl((string) $splunk_url)) {
       return;
     }
 
@@ -241,6 +276,7 @@ final class SecurityLoggerService {
 
     // Ship via Splunk HEC
     $ch = curl_init($splunk_url . '/services/collector');
+    self::restrictToHttps($ch);
     curl_setopt($ch, CURLOPT_POST, TRUE);
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($event));
     curl_setopt($ch, CURLOPT_HTTPHEADER, [

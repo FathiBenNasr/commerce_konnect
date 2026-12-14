@@ -50,6 +50,27 @@ final class ControllersUseBindingTest extends TestCase
         }
     }
 
+    /** K1: no path creates a payment on its own — all go through the locked recorder. */
+    public function testEveryPathRecordsThroughTheLockedRecorder(): void
+    {
+        foreach (['Controller/KonnectReturnController.php', 'Controller/KonnectWebhookController.php',
+                  'Plugin/Commerce/PaymentGateway/Konnect.php'] as $file) {
+            $src = self::source($file);
+            self::assertStringContainsString('->recordCompleted(', $src, "{$file} bypasses PaymentRecorder");
+            self::assertStringNotContainsString('$payment_storage->create(', $src, "{$file} creates payments itself");
+            self::assertStringNotContainsString('->save();', $src, "{$file} saves payments itself");
+        }
+        self::assertStringContainsString("'@lock'", (string) \file_get_contents(__DIR__ . '/../../../commerce_konnect.services.yml'));
+    }
+
+    /** K2: a failed API lookup asks Konnect to retry instead of dropping the payment. */
+    public function testWebhookApiFailureAsksForARetry(): void
+    {
+        $src = self::source('Controller/KonnectWebhookController.php');
+        self::assertMatchesRegularExpression("/new Response\\('API verification failed', 503\\)/", $src);
+        self::assertStringNotContainsString("new Response('API verification failed', 200)", $src);
+    }
+
     public function testTheDeadMultiClassControllerIsGone(): void
     {
         self::assertFalse(\file_exists(__DIR__ . '/../../../src/Controller/KonnectControllers.php'));
