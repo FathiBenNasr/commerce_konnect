@@ -5,6 +5,16 @@ All notable changes to commerce_konnect are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.3.1] - 2026-12-16
+
+### Changed
+- **Published on drupal.org as the 3.x branch**: `composer require
+  drupal/commerce_konnect:^3.3` now installs it. Until now only 1.x was
+  published there, so the Update module reported 3.x as an unsupported release.
+- `version` and `project` are no longer written in `commerce_konnect.info.yml`:
+  the drupal.org packaging script adds them, and a duplicate key breaks the
+  file.
+
 ## [3.3.0] - 2026-12-14
 
 ### Security

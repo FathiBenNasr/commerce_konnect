@@ -8,16 +8,12 @@ Prérequis : PHP 8.2, Drupal 10.3, 11 ou 12, Commerce et Commerce Payment 3.2 ou
 1.17 ou plus, boutique en HTTPS.
 
 ```bash
-composer require drupal/key:^1.17
-cd web/modules/contrib
-git clone --branch v3.2.0 https://github.com/FathiBenNasr/commerce_konnect.git
+composer require drupal/commerce_konnect:^3.3
 drush en commerce_konnect
 drush cr
 drush pm:list --filter=commerce_konnect     # doit indiquer « Enabled »
 ```
 
-Sur drupal.org, seule la 1.x est publiée à ce jour : `composer require drupal/commerce_konnect`
-installerait la 1.1.9.
 
 ## Configuration
 

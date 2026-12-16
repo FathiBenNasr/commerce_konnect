@@ -39,13 +39,10 @@ The `1.1.x` branch (Drupal 9.4 to 11, Commerce 2.x) stays published but is no lo
 
 ## Installation
 
-On drupal.org only the 1.x branch is published so far (1.1.9): `composer require
-drupal/commerce_konnect` therefore installs the old version. For 3.2.0:
+The 3.x branch is published on drupal.org since 3.3.1:
 
 ```bash
-composer require drupal/key:^1.17
-cd web/modules/contrib
-git clone --branch v3.2.0 https://github.com/FathiBenNasr/commerce_konnect.git
+composer require drupal/commerce_konnect:^3.3
 drush en commerce_konnect
 drush cr
 ```

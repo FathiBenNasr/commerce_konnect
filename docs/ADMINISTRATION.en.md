@@ -8,16 +8,12 @@ Requirements: PHP 8.2, Drupal 10.3, 11 or 12, Commerce and Commerce Payment 3.2 
 module 1.17 or later, shop over HTTPS.
 
 ```bash
-composer require drupal/key:^1.17
-cd web/modules/contrib
-git clone --branch v3.2.0 https://github.com/FathiBenNasr/commerce_konnect.git
+composer require drupal/commerce_konnect:^3.3
 drush en commerce_konnect
 drush cr
 drush pm:list --filter=commerce_konnect     # must say "Enabled"
 ```
 
-On drupal.org only 1.x is published so far: `composer require drupal/commerce_konnect` would install
-1.1.9.
 
 ## Configuration
 

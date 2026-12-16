@@ -40,13 +40,10 @@ La branche `1.1.x` (Drupal 9.4 à 11, Commerce 2.x) reste publiée mais n'est pl
 
 ## Installation
 
-Sur drupal.org, seule la branche 1.x est publiée à ce jour (1.1.9) : `composer require
-drupal/commerce_konnect` installe donc l'ancienne version. Pour la 3.2.0 :
+La branche 3.x est publiée sur drupal.org depuis la 3.3.1 :
 
 ```bash
-composer require drupal/key:^1.17
-cd web/modules/contrib
-git clone --branch v3.2.0 https://github.com/FathiBenNasr/commerce_konnect.git
+composer require drupal/commerce_konnect:^3.3
 drush en commerce_konnect
 drush cr
 ```
