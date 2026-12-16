@@ -1,40 +1,31 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0"?>
+<!-- Style — quality gate (/opt/qualite/bin/barriere), applied to the PHP files changed by a
+     push. The Drupal standard (drupal/coder) is not installed on the gate: this subset of
+     generic sniffs follows Drupal conventions (2 spaces, TRUE/FALSE/NULL upper case, short
+     arrays, catch/else on their own line, which PSR-12 would reject). -->
 <ruleset name="commerce_konnect">
-  <description>Drupal coding standards for commerce_konnect module</description>
-
-  <!-- Include Drupal and DrupalPractice standards -->
-  <rule ref="Drupal"/>
-  <rule ref="DrupalPractice"/>
-
-  <!-- Include PSR-12 -->
-  <rule ref="PSR12"/>
-
-  <!-- Files to check -->
-  <file>src</file>
-  <file>tests</file>
-
-  <!-- Exclude vendor and other directories -->
-  <exclude-pattern>*/vendor/*</exclude-pattern>
-  <exclude-pattern>*/node_modules/*</exclude-pattern>
-
-  <!-- Show progress -->
-  <arg name="colors"/>
-  <arg value="sp"/>
-
-  <!-- Parallel processing -->
-  <arg name="parallel" value="8"/>
-
-  <!-- Use PSR-4 autoloading -->
-  <rule ref="PSR1.Classes.ClassDeclaration"/>
-
-  <!-- Strict types declaration required -->
-  <rule ref="SlevomatCodingStandard.TypeHints.DeclareStrictTypes">
-    <properties>
-      <property name="declareOnFirstLine" value="false"/>
-      <property name="linesCountBeforeDeclare" value="1"/>
-      <property name="linesCountAfterDeclare" value="1"/>
-      <property name="spacesCountAroundEqualsSign" value="0"/>
-    </properties>
-  </rule>
-
+    <arg name="extensions" value="php"/>
+    <rule ref="Generic.WhiteSpace.DisallowTabIndent"/>
+    <rule ref="Generic.WhiteSpace.ScopeIndent">
+        <properties>
+            <property name="indent" value="2"/>
+            <property name="exact" value="false"/>
+        </properties>
+    </rule>
+    <rule ref="Generic.Files.LineEndings"/>
+    <rule ref="Generic.Files.EndFileNewline"/>
+    <rule ref="PSR2.Files.ClosingTag"/>
+    <rule ref="Generic.PHP.UpperCaseConstant"/>
+    <rule ref="Generic.PHP.DeprecatedFunctions"/>
+    <rule ref="Generic.PHP.DisallowShortOpenTag"/>
+    <rule ref="Generic.PHP.ForbiddenFunctions"/>
+    <rule ref="Generic.Arrays.DisallowLongArraySyntax"/>
+    <rule ref="Generic.Formatting.DisallowMultipleStatements"/>
+    <rule ref="Generic.CodeAnalysis.EmptyStatement"/>
+    <rule ref="Generic.CodeAnalysis.UnconditionalIfStatement"/>
+    <rule ref="Generic.CodeAnalysis.UnnecessaryFinalModifier"/>
+    <rule ref="Squiz.WhiteSpace.SuperfluousWhitespace"/>
+    <rule ref="Squiz.Scope.MethodScope"/>
+    <rule ref="PSR2.Classes.PropertyDeclaration"/>
+    <rule ref="PSR12.Files.OpenTag"/>
 </ruleset>

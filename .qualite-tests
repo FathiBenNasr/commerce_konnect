@@ -1,0 +1,6 @@
+# Quality gate (/opt/qualite/bin/barriere), run in a copy of what is pushed.
+php tests/run.php || exit 1
+# Mutation check of the payment guards: every mutant must be killed.
+RACINE=$PWD python3 tests/mutations/mutants.py tests/mutations/paiement.json > .mutants.log 2>&1 || exit 1
+grep -c '^OK' .mutants.log | sed 's/^/mutants tués : /'
+if grep -E '^(VIVANT|ABSENT)' .mutants.log; then exit 1; fi

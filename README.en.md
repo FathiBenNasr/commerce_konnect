@@ -8,11 +8,11 @@
 
 | | |
 |---|---|
-| Version | 3.2.0 |
+| Version | 3.3.2 |
 | Drupal | 10.3, 11 or 12 |
 | Commerce | 3.2 or later |
 | License | GPL-2.0-or-later |
-| Reference repository | `git.convergent.tn/fbennasr/commerce_konnect` (mirror: GitHub) |
+| Reference repository | `git.convergent.tn/fbennasr/Drupal-commerce-konnect` (mirror: GitHub) |
 
 ## Features
 
@@ -39,7 +39,7 @@ The `1.1.x` branch (Drupal 9.4 to 11, Commerce 2.x) stays published but is no lo
 
 ## Installation
 
-The 3.x branch is published on drupal.org since 3.3.1:
+The 3.x branch is ready for drupal.org (publication pending); once published:
 
 ```bash
 composer require drupal/commerce_konnect:^3.3

@@ -61,6 +61,39 @@ namespace Drupal\Core\Lock {
     }
 }
 
+namespace CommerceGuys\Addressing {
+    // Only the two methods this module reads; an address has no phone number.
+    if (!\interface_exists(AddressInterface::class)) {
+        interface AddressInterface
+        {
+            public function getGivenName(): ?string;
+            public function getFamilyName(): ?string;
+        }
+    }
+}
+
+namespace Drupal\Core\Logger {
+    if (!\interface_exists(LoggerChannelInterface::class)) {
+        interface LoggerChannelInterface extends \Psr\Log\LoggerInterface {}
+    }
+}
+
+namespace Drupal\Core\Mail {
+    if (!\interface_exists(MailInterface::class)) {
+        interface MailInterface
+        {
+            public function format(array $message);
+            public function mail(array $message);
+        }
+    }
+    if (!\interface_exists(MailManagerInterface::class)) {
+        interface MailManagerInterface
+        {
+            public function getInstance(array $options);
+        }
+    }
+}
+
 namespace GuzzleHttp {
     if (!\interface_exists(ClientInterface::class)) {
         interface ClientInterface { public function request($method, $uri, array $options = []); }
@@ -172,13 +205,13 @@ namespace {
         public function getEmail() { return 'client@example.tn'; }
         public function getBillingProfile()
         {
-            $address = new class {
-                public function getGivenName() { return 'A'; }
-                public function getFamilyName() { return 'B'; }
-                public function getPhoneNumber() { return ''; }
+            $address = new class implements \CommerceGuys\Addressing\AddressInterface {
+                public function getGivenName(): ?string { return 'A'; }
+                public function getFamilyName(): ?string { return 'B'; }
             };
             return new class ($address) {
                 public function __construct(private object $a) {}
+                public function hasField($f): bool { return false; }
                 public function get($f) { $a = $this->a; return new class ($a) {
                     public function __construct(private object $a) {}
                     public function first() { return $this->a; }

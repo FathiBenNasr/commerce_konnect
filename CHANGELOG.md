@@ -5,6 +5,39 @@ All notable changes to commerce_konnect are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.3.2] - 2026-12-16
+
+### Fixed
+- **A successful payment crashed the return page and the webhook** (since
+  3.3.0): both called `ControllerBase::time()`, which does not exist. The
+  clock now comes from the `datetime.time` service.
+- **No payment could start**: the payment request read a phone number from the
+  billing address, which has none (fatal error). The phone is now read from a
+  `field_phone` field of the billing profile when there is one, else left empty.
+- A payment confirmed from the gateway plugin recorded no gateway id
+  (`$this->entityId` does not exist); it now records the gateway's own id.
+- A Konnect API error crashed under Guzzle 8 (`RequestException::hasResponse()`
+  no longer exists) instead of being reported with its HTTP status.
+- A webhook whose order id points to another kind of entity is answered 404.
+- `curl_close()`, deprecated in PHP 8.5, is no longer called.
+
+### Security
+- Critical security alerts are sent through Drupal's mailer instead of PHP's
+  raw `mail()`: the event type can no longer inject headers (CR/LF removed),
+  an invalid alert address sends nothing, and the message carries `Reply-To`
+  and `Auto-Submitted: auto-generated` (RFC 3834). The context is written as
+  JSON instead of `print_r()`.
+- `composer audit` runs from an argument array (`proc_open`), never a shell
+  string.
+
+### Changed
+- Quality gates on every push: PHPStan at level `max` (existing findings kept
+  in `phpstan-baseline.neon`, which may only shrink), Psalm taint analysis,
+  phpcs on changed files, gitleaks, semgrep, osv-scanner, tests and mutants
+  (40 tests, 34 mutants). The Drupal coding-standard ruleset moves to
+  `phpcs.xml.dist`.
+- The drupal.org publication announced in 3.3.1 is still pending.
+
 ## [3.3.1] - 2026-12-16
 
 ### Changed

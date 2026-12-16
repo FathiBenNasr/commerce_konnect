@@ -52,6 +52,13 @@ final class KonnectReturnController extends ControllerBase {
   protected $paymentRecorder;
 
   /**
+   * Request time source.
+   *
+   * @var \Drupal\Component\Datetime\TimeInterface
+   */
+  protected $time;
+
+  /**
    * {@inheritdoc}
    *
    * PSR-12: Method visibility MUST be declared
@@ -61,6 +68,7 @@ final class KonnectReturnController extends ControllerBase {
     $instance->apiClient = $container->get('commerce_konnect.api_client');
     $instance->securityValidator = $container->get('commerce_konnect.security_validator');
     $instance->paymentRecorder = $container->get('commerce_konnect.payment_recorder');
+    $instance->time = $container->get('datetime.time');
     return $instance;
   }
 
@@ -263,8 +271,8 @@ final class KonnectReturnController extends ControllerBase {
     $payment = $this->paymentRecorder->recordCompleted(
       $order,
       $payment_ref,
-      (string) $order->get('payment_gateway')->target_id,
-      $this->time()->getRequestTime()
+      $order->get('payment_gateway')->getString(),
+      $this->time->getRequestTime()
     );
 
     if ($payment === NULL) {

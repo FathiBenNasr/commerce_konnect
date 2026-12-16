@@ -150,15 +150,16 @@ class Konnect extends OffsitePaymentGatewayBase {
       // K1 (2026-12-14): the same locked step as the return route and the webhook.
       /** @var \Drupal\commerce_konnect\Service\PaymentRecorder $recorder */
       $recorder = \Drupal::service('commerce_konnect.payment_recorder');
-      $recorder->recordCompleted($order, $payment_ref, (string) $this->entityId, \Drupal::time()->getRequestTime());
+      $recorder->recordCompleted($order, $payment_ref, (string) $this->parentEntity->id(), \Drupal::time()->getRequestTime());
     }
   }
 
   /**
    * {@inheritdoc}
    */
-  public function onNotify(Request $request): void {
+  public function onNotify(Request $request) {
     // Webhook handled by KonnectWebhookController.
+    return NULL;
   }
 
 }

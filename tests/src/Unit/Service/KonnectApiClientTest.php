@@ -219,12 +219,12 @@ class KonnectApiClientTest extends UnitTestCase {
     $order->getEmail()->willReturn('test@example.com');
     $order->id()->willReturn(123);
 
-    $address = $this->prophesize('\Drupal\address\AddressInterface');
+    $address = $this->prophesize('\CommerceGuys\Addressing\AddressInterface');
     $address->getGivenName()->willReturn('John');
     $address->getFamilyName()->willReturn('Doe');
-    $address->getPhoneNumber()->willReturn('+21612345678');
 
     $billing_profile = $this->prophesize('\Drupal\profile\Entity\ProfileInterface');
+    $billing_profile->hasField('field_phone')->willReturn(FALSE);
     $billing_profile->get('address')->willReturn((object) [
       'first' => fn() => $address->reveal(),
     ]);

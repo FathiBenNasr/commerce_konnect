@@ -128,5 +128,45 @@
   "src/Service/SecurityLoggerService.php",
   "CURLOPT_FOLLOWLOCATION, FALSE",
   "CURLOPT_FOLLOWLOCATION, TRUE"
+ ],
+ "R1 horloge de ControllerBase (retour)": [
+  "src/Controller/KonnectReturnController.php",
+  "$this->time->getRequestTime()",
+  "$this->time()->getRequestTime()"
+ ],
+ "R1 horloge de ControllerBase (webhook)": [
+  "src/Controller/KonnectWebhookController.php",
+  "$this->time->getRequestTime()",
+  "$this->time()->getRequestTime()"
+ ],
+ "R2 entityId inexistant": [
+  "src/Plugin/Commerce/PaymentGateway/Konnect.php",
+  "(string) $this->parentEntity->id()",
+  "(string) $this->entityId"
+ ],
+ "R3 téléphone de l'adresse": [
+  "src/Service/KonnectApiClient.php",
+  "$billing_profile->hasField('field_phone') ? $billing_profile->get('field_phone')->getString() : ''",
+  "$address->getPhoneNumber() ?? ''"
+ ],
+ "R4 hasResponse de Guzzle 7": [
+  "src/Service/KonnectApiClient.php",
+  "$status = $e instanceof BadResponseException ?",
+  "$status = $e->hasResponse() ?"
+ ],
+ "A1 CR/LF dans le sujet": [
+  "src/Service/SecurityLoggerService.php",
+  "str_replace([\"\\r\", \"\\n\"], ' ', $event_type)",
+  "$event_type"
+ ],
+ "A2 sans Auto-Submitted": [
+  "src/Service/SecurityLoggerService.php",
+  "        'Auto-Submitted' => 'auto-generated',\n",
+  ""
+ ],
+ "A3 adresse non validée": [
+  "src/Service/SecurityLoggerService.php",
+  "!filter_var($alert_email, FILTER_VALIDATE_EMAIL) || ",
+  ""
  ]
 }

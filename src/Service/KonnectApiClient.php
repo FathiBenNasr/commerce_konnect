@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Drupal\commerce_konnect\Service;
 
+use CommerceGuys\Addressing\AddressInterface;
 use Drupal\commerce_order\Entity\OrderInterface;
 use Drupal\commerce_konnect\Exception\KonnectApiException;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use GuzzleHttp\ClientInterface;
+use GuzzleHttp\Exception\BadResponseException;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\RequestException;
 
@@ -87,7 +89,7 @@ class KonnectApiClient {
     }
 
     $address = $billing_profile->get('address')->first();
-    if (!$address) {
+    if (!$address instanceof AddressInterface) {
       throw new KonnectApiException('Billing profile missing address');
     }
 
@@ -123,9 +125,10 @@ class KonnectApiClient {
       'lifespan' => $lifespan,
       'checkoutForm' => TRUE,
       'addPaymentFeesToAmount' => $add_fees,
-      'firstName' => $address->getGivenName() ?? 'Customer',
+      'firstName' => ($address->getGivenName() ?? '') ?: 'Customer',
       'lastName' => $address->getFamilyName() ?? '',
-      'phoneNumber' => $address->getPhoneNumber() ?? '',
+      // An address has no phone number; a profile may carry one in field_phone.
+      'phoneNumber' => $billing_profile->hasField('field_phone') ? $billing_profile->get('field_phone')->getString() : '',
       'email' => $email,
       'orderId' => $order_number,
       'webhook' => $webhook_url,
@@ -168,7 +171,7 @@ class KonnectApiClient {
         if ($attempt >= $max_attempts) {
           $this->logger->error('Payment init failed: @msg', ['@msg' => $e->getMessage()]);
           $exception = new KonnectApiException('Failed to initialize payment: ' . $e->getMessage(), 0, $e);
-          if ($e->hasResponse()) {
+          if ($e instanceof BadResponseException) {
             $exception->setStatusCode($e->getResponse()->getStatusCode());
           }
           throw $exception;
@@ -219,7 +222,7 @@ class KonnectApiClient {
       return $payment;
     }
     catch (RequestException $e) {
-      $status = $e->hasResponse() ? $e->getResponse()->getStatusCode() : 0;
+      $status = $e instanceof BadResponseException ? $e->getResponse()->getStatusCode() : 0;
       if ($status === 404) {
         throw (new KonnectApiException('Payment not found', 0, $e))->setStatusCode(404);
       }

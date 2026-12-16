@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\commerce_konnect\Controller;
 
+use Drupal\commerce_order\Entity\OrderInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -50,6 +51,13 @@ final class KonnectWebhookController extends ControllerBase {
   protected $paymentRecorder;
 
   /**
+   * Request time source.
+   *
+   * @var \Drupal\Component\Datetime\TimeInterface
+   */
+  protected $time;
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): self {
@@ -57,6 +65,7 @@ final class KonnectWebhookController extends ControllerBase {
     $instance->apiClient = $container->get('commerce_konnect.api_client');
     $instance->securityValidator = $container->get('commerce_konnect.security_validator');
     $instance->paymentRecorder = $container->get('commerce_konnect.payment_recorder');
+    $instance->time = $container->get('datetime.time');
     return $instance;
   }
 
@@ -173,7 +182,7 @@ final class KonnectWebhookController extends ControllerBase {
     $order_storage = $this->entityTypeManager()->getStorage('commerce_order');
     $order = $order_storage->load($order_id);
 
-    if (!$order) {
+    if (!$order instanceof OrderInterface) {
       $this->logSecurityEvent('Order not found in webhook', [
         'request_id' => $request_id,
         'order_id' => $order_id,
@@ -353,8 +362,8 @@ final class KonnectWebhookController extends ControllerBase {
     $this->paymentRecorder->recordCompleted(
       $order,
       $payment_ref,
-      (string) $order->get('payment_gateway')->target_id,
-      $this->time()->getRequestTime()
+      $order->get('payment_gateway')->getString(),
+      $this->time->getRequestTime()
     );
   }
 

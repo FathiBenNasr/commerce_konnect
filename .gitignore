@@ -30,3 +30,4 @@ Thumbs.db
 
 # Notes de travail internes, jamais publiées
 /notes-internes/
+.mutants.log

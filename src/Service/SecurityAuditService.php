@@ -11,7 +11,7 @@ use Drupal\Core\Messenger\MessengerInterface;
  * Security audit service for dependency scanning.
  *
  * OWASP A06 - Vulnerable and Outdated Components
- * 
+ *
  * Integrates with composer audit to scan for known vulnerabilities.
  *
  * @package Drupal\commerce_konnect\Service
@@ -66,21 +66,25 @@ final class SecurityAuditService {
 
     try {
       // Execute composer audit
-      $output = [];
-      $return_code = 0;
-      exec('composer audit --format=json 2>&1', $output, $return_code);
-
-      $json_output = implode("\n", $output);
+      // An argument array, never a shell string.
+      $json_output = '';
+      $process = proc_open(['composer', 'audit', '--format=json'], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+      if (is_resource($process)) {
+        $json_output = (string) stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        proc_close($process);
+      }
       $audit_data = json_decode($json_output, TRUE);
 
       if ($audit_data && isset($audit_data['advisories'])) {
         foreach ($audit_data['advisories'] as $package => $advisories) {
           $results['packages_checked']++;
-          
+
           foreach ($advisories as $advisory) {
             $severity = strtolower($advisory['severity'] ?? 'medium');
             $results['vulnerabilities_found']++;
-            
+
             $vulnerability = [
               'package' => $package,
               'cve' => $advisory['cve'] ?? 'N/A',

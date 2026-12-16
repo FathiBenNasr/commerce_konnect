@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="commerce_konnect">
+  <description>Drupal coding standards for commerce_konnect module</description>
+
+  <!-- Include Drupal and DrupalPractice standards -->
+  <rule ref="Drupal"/>
+  <rule ref="DrupalPractice"/>
+
+  <!-- Include PSR-12 -->
+  <rule ref="PSR12"/>
+
+  <!-- Files to check -->
+  <file>src</file>
+  <file>tests</file>
+
+  <!-- Exclude vendor and other directories -->
+  <exclude-pattern>*/vendor/*</exclude-pattern>
+  <exclude-pattern>*/node_modules/*</exclude-pattern>
+
+  <!-- Show progress -->
+  <arg name="colors"/>
+  <arg value="sp"/>
+
+  <!-- Parallel processing -->
+  <arg name="parallel" value="8"/>
+
+  <!-- Use PSR-4 autoloading -->
+  <rule ref="PSR1.Classes.ClassDeclaration"/>
+
+  <!-- Strict types declaration required -->
+  <rule ref="SlevomatCodingStandard.TypeHints.DeclareStrictTypes">
+    <properties>
+      <property name="declareOnFirstLine" value="false"/>
+      <property name="linesCountBeforeDeclare" value="1"/>
+      <property name="linesCountAfterDeclare" value="1"/>
+      <property name="spacesCountAroundEqualsSign" value="0"/>
+    </properties>
+  </rule>
+
+</ruleset>

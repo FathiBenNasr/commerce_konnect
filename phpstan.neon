@@ -1,30 +1,15 @@
+# Static analysis — quality gate (/opt/qualite/bin/barriere). Drupal core, vendor and the
+# contrib modules are read from a Drupal site linked at .qualite/drupal (never committed).
 parameters:
-  level: 8
-  paths:
-    - src
-  excludePaths:
-    - */vendor/*
-    - */node_modules/*
-  
-  # Drupal-specific
-  scanDirectories:
-    - ../../core
-    - ../contrib
-  
-  # Type hints
-  checkMissingIterableValueType: true
-  checkGenericClassInNonGenericObjectType: true
-  
-  # Strict rules
-  checkAlwaysTrueCheckTypeFunctionCall: true
-  checkAlwaysTrueInstanceof: true
-  checkAlwaysTrueStrictComparison: true
-  checkExplicitMixedMissingReturn: true
-  checkPhpDocMissingReturn: true
-  
-  # Reports
-  reportUnmatchedIgnoredErrors: false
-  
-  # Bootstrap
-  bootstrapFiles:
-    - ../../core/tests/bootstrap.php
+    level: max
+    phpVersion: 80300
+    paths:
+        - src
+    bootstrapFiles:
+        - tools/phpstan-bootstrap.php
+    treatPhpDocTypesAsCertain: false
+    # LockBackendInterface::acquire() changes state: a second call after wait() may succeed.
+    rememberPossiblyImpureFunctionValues: false
+includes:
+    # Existing findings at level max (16 December 2026): this file may only shrink.
+    - phpstan-baseline.neon

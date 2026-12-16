@@ -1,0 +1,817 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: src/Controller/KonnectApiController.php
+
+		-
+			message: '#^Binary operation "/" between mixed and 1000 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Controller/KonnectApiController.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: src/Controller/KonnectApiController.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Controller\\KonnectApiController\:\:loadOwnedOrder\(\) has parameter \$properties with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/KonnectApiController.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Controller\\KonnectApiController\:\:loadOwnedOrder\(\) return type has no value type specified in iterable type Drupal\\commerce_order\\Entity\\OrderInterface\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/KonnectApiController.php
+
+		-
+			message: '#^Possibly invalid array key type mixed\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 1
+			path: src/Controller/KonnectApiController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/KonnectReturnController.php
+
+		-
+			message: '#^Cannot call method getNumber\(\) on Drupal\\commerce_price\\Price\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Controller/KonnectReturnController.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Controller\\KonnectReturnController\:\:checkAccess\(\) has parameter \$order with no value type specified in iterable type Drupal\\commerce_order\\Entity\\OrderInterface\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/KonnectReturnController.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Controller\\KonnectReturnController\:\:handleCancel\(\) has parameter \$order with no value type specified in iterable type Drupal\\commerce_order\\Entity\\OrderInterface\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/KonnectReturnController.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Controller\\KonnectReturnController\:\:handleReturn\(\) has parameter \$order with no value type specified in iterable type Drupal\\commerce_order\\Entity\\OrderInterface\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/KonnectReturnController.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Controller\\KonnectReturnController\:\:logSecurityEvent\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/KonnectReturnController.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Controller\\KonnectReturnController\:\:processCompletedPayment\(\) has parameter \$order with no value type specified in iterable type Drupal\\commerce_order\\Entity\\OrderInterface\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/KonnectReturnController.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Controller\\KonnectReturnController\:\:processCompletedPayment\(\) has parameter \$payment_details with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/KonnectReturnController.php
+
+		-
+			message: '#^Parameter \#1 \$payment_ref of method Drupal\\commerce_konnect\\Service\\KonnectApiClient\:\:getPaymentDetails\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/KonnectReturnController.php
+
+		-
+			message: '#^Parameter \#2 \$payment_ref of method Drupal\\commerce_konnect\\Controller\\KonnectReturnController\:\:processCompletedPayment\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/KonnectReturnController.php
+
+		-
+			message: '#^Property Drupal\\commerce_konnect\\Controller\\KonnectReturnController\:\:\$apiClient \(Drupal\\commerce_konnect\\Service\\KonnectApiClient\) does not accept object\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Controller/KonnectReturnController.php
+
+		-
+			message: '#^Property Drupal\\commerce_konnect\\Controller\\KonnectReturnController\:\:\$paymentRecorder \(Drupal\\commerce_konnect\\Service\\PaymentRecorder\) does not accept object\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Controller/KonnectReturnController.php
+
+		-
+			message: '#^Property Drupal\\commerce_konnect\\Controller\\KonnectReturnController\:\:\$securityValidator \(Drupal\\commerce_konnect\\Service\\SecurityValidator\) does not accept object\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Controller/KonnectReturnController.php
+
+		-
+			message: '#^Property Drupal\\commerce_konnect\\Controller\\KonnectReturnController\:\:\$time \(Drupal\\Component\\Datetime\\TimeInterface\) does not accept object\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Controller/KonnectReturnController.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$data\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Binary operation "\+" between mixed and 1 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Cannot access offset ''orderId'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Cannot access offset ''paymentRef'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Cannot access offset ''status'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Cannot access offset ''timestamp'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Controller\\KonnectWebhookController\:\:logSecurityEvent\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Controller\\KonnectWebhookController\:\:processWebhookPayment\(\) has parameter \$order with no value type specified in iterable type Drupal\\commerce_order\\Entity\\OrderInterface\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Controller\\KonnectWebhookController\:\:processWebhookPayment\(\) has parameter \$payment_details with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Controller\\KonnectWebhookController\:\:validateWebhookData\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Controller\\KonnectWebhookController\:\:verifyWebhookMatchesApi\(\) has parameter \$api_data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Controller\\KonnectWebhookController\:\:verifyWebhookMatchesApi\(\) has parameter \$webhook_data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Parameter \#1 \$data of method Drupal\\commerce_konnect\\Controller\\KonnectWebhookController\:\:validateWebhookData\(\) expects array\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Parameter \#1 \$id of method Drupal\\Core\\Entity\\EntityStorageInterface\:\:load\(\) expects int\|string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Parameter \#1 \$payment_ref of method Drupal\\commerce_konnect\\Service\\KonnectApiClient\:\:getPaymentDetails\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function md5 expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Parameter \#1 \$webhook_data of method Drupal\\commerce_konnect\\Controller\\KonnectWebhookController\:\:verifyWebhookMatchesApi\(\) expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Parameter \#1 \$webhook_data of method Drupal\\commerce_konnect\\Service\\SecurityValidator\:\:validateWebhookTimestamp\(\) expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Parameter \#2 \$payment_ref of method Drupal\\commerce_konnect\\Controller\\KonnectWebhookController\:\:processWebhookPayment\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Parameter \#2 \$subject of function preg_match expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Property Drupal\\commerce_konnect\\Controller\\KonnectWebhookController\:\:\$apiClient \(Drupal\\commerce_konnect\\Service\\KonnectApiClient\) does not accept object\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Property Drupal\\commerce_konnect\\Controller\\KonnectWebhookController\:\:\$paymentRecorder \(Drupal\\commerce_konnect\\Service\\PaymentRecorder\) does not accept object\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Property Drupal\\commerce_konnect\\Controller\\KonnectWebhookController\:\:\$securityValidator \(Drupal\\commerce_konnect\\Service\\SecurityValidator\) does not accept object\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Property Drupal\\commerce_konnect\\Controller\\KonnectWebhookController\:\:\$time \(Drupal\\Component\\Datetime\\TimeInterface\) does not accept object\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Controller/KonnectWebhookController.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Exception\\KonnectApiException\:\:getErrorDetails\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Exception/KonnectApiException.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Exception\\KonnectApiException\:\:setErrorDetails\(\) has parameter \$details with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Exception/KonnectApiException.php
+
+		-
+			message: '#^Property Drupal\\commerce_konnect\\Exception\\KonnectApiException\:\:\$errorDetails type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Exception/KonnectApiException.php
+
+		-
+			message: '#^Cannot access offset ''accepted_methods'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Plugin/Commerce/PaymentGateway/Konnect.php
+
+		-
+			message: '#^Cannot access offset ''add_fees'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Plugin/Commerce/PaymentGateway/Konnect.php
+
+		-
+			message: '#^Cannot access offset ''lifespan'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Plugin/Commerce/PaymentGateway/Konnect.php
+
+		-
+			message: '#^Cannot access offset ''site_base_url'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: src/Plugin/Commerce/PaymentGateway/Konnect.php
+
+		-
+			message: '#^Cannot access offset ''wallet_id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Plugin/Commerce/PaymentGateway/Konnect.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: src/Plugin/Commerce/PaymentGateway/Konnect.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Plugin\\Commerce\\PaymentGateway\\Konnect\:\:buildConfigurationForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Plugin/Commerce/PaymentGateway/Konnect.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Plugin\\Commerce\\PaymentGateway\\Konnect\:\:buildConfigurationForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Plugin/Commerce/PaymentGateway/Konnect.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Plugin\\Commerce\\PaymentGateway\\Konnect\:\:defaultConfiguration\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Plugin/Commerce/PaymentGateway/Konnect.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Plugin\\Commerce\\PaymentGateway\\Konnect\:\:onReturn\(\) has parameter \$order with no value type specified in iterable type Drupal\\commerce_order\\Entity\\OrderInterface\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Plugin/Commerce/PaymentGateway/Konnect.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Plugin\\Commerce\\PaymentGateway\\Konnect\:\:submitConfigurationForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Plugin/Commerce/PaymentGateway/Konnect.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Plugin\\Commerce\\PaymentGateway\\Konnect\:\:validateConfigurationForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Plugin/Commerce/PaymentGateway/Konnect.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_filter expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Plugin/Commerce/PaymentGateway/Konnect.php
+
+		-
+			message: '#^Parameter \#1 \$element of method Drupal\\Core\\Form\\FormStateInterface\:\:setError\(\) expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Plugin/Commerce/PaymentGateway/Konnect.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Drupal\\Core\\Form\\FormStateInterface\:\:getValue\(\) expects array\|string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Plugin/Commerce/PaymentGateway/Konnect.php
+
+		-
+			message: '#^Parameter \#1 \$string of function rtrim expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Plugin/Commerce/PaymentGateway/Konnect.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\PluginForm\\KonnectOffsiteForm\:\:buildConfigurationForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/PluginForm/KonnectOffsiteForm.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\PluginForm\\KonnectOffsiteForm\:\:buildConfigurationForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/PluginForm/KonnectOffsiteForm.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$payment has no value type specified in iterable type Drupal\\commerce_payment\\Entity\\PaymentInterface\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/PluginForm/KonnectOffsiteForm.php
+
+		-
+			message: '#^Parameter \#1 \$order of method Drupal\\commerce_konnect\\Service\\KonnectApiClient\:\:initPayment\(\) expects Drupal\\commerce_order\\Entity\\OrderInterface, Drupal\\commerce_order\\Entity\\OrderInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/PluginForm/KonnectOffsiteForm.php
+
+		-
+			message: '#^Parameter \#3 \$redirect_url of method Drupal\\commerce_payment\\PluginForm\\PaymentOffsiteForm\:\:buildRedirectForm\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/PluginForm/KonnectOffsiteForm.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getKey\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Cannot access offset ''amount''\|''orderId''\|''paymentRef''\|''status''\|''token'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Cannot access offset ''payUrl'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Cannot access offset ''payment'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Cannot access offset ''paymentRef'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Cannot access offset ''status'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Cannot call method error\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Cannot call method getCurrencyCode\(\) on Drupal\\commerce_price\\Price\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Cannot call method getKeyValue\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Cannot call method getNumber\(\) on Drupal\\commerce_price\\Price\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Cannot call method info\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\KonnectApiClient\:\:getPaymentDetails\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\KonnectApiClient\:\:getPaymentDetails\(\) should return array but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\KonnectApiClient\:\:headers\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\KonnectApiClient\:\:initPayment\(\) has parameter \$order with no value type specified in iterable type Drupal\\commerce_order\\Entity\\OrderInterface\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\KonnectApiClient\:\:initPayment\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Parameter \#3 \$options of method GuzzleHttp\\ClientInterface\:\:request\(\) expects array\{base_uri\?\: Psr\\Http\\Message\\UriInterface\|string, allow_redirects\?\: array\{max\?\: int, strict\?\: bool, referer\?\: bool, protocols\?\: non\-empty\-array\<string\>, on_redirect\?\: callable\(Psr\\Http\\Message\\RequestInterface, Psr\\Http\\Message\\ResponseInterface, Psr\\Http\\Message\\UriInterface\)\: mixed, track_redirects\?\: bool\}\|bool, auth\?\: array\{0\: string, 1\: string, 2\?\: string\|null\}\|string\|false\|null, body\?\: callable\-object\|Iterator\|resource\|string\|Stringable\|null, cert\?\: array\{0\: string, 1\?\: string\|null\}\|string, cert_type\?\: string, connect_timeout\?\: float\|int, cookies\?\: GuzzleHttp\\Cookie\\CookieJarInterface\|false, \.\.\., \.\.\.\}, array\{json\: array\{receiverWalletId\: string, token\: string, amount\: int, type\: ''immediate'', description\: non\-falsy\-string, acceptedPaymentMethods\: mixed, lifespan\: mixed, checkoutForm\: true, \.\.\.\}, timeout\: 10, headers\: array\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Parameter \#3 \$options of method GuzzleHttp\\ClientInterface\:\:request\(\) expects array\{base_uri\?\: Psr\\Http\\Message\\UriInterface\|string, allow_redirects\?\: array\{max\?\: int, strict\?\: bool, referer\?\: bool, protocols\?\: non\-empty\-array\<string\>, on_redirect\?\: callable\(Psr\\Http\\Message\\RequestInterface, Psr\\Http\\Message\\ResponseInterface, Psr\\Http\\Message\\UriInterface\)\: mixed, track_redirects\?\: bool\}\|bool, auth\?\: array\{0\: string, 1\: string, 2\?\: string\|null\}\|string\|false\|null, body\?\: callable\-object\|Iterator\|resource\|string\|Stringable\|null, cert\?\: array\{0\: string, 1\?\: string\|null\}\|string, cert_type\?\: string, connect_timeout\?\: float\|int, cookies\?\: GuzzleHttp\\Cookie\\CookieJarInterface\|false, \.\.\., \.\.\.\}, array\{timeout\: 5, headers\: array\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Property Drupal\\commerce_konnect\\Service\\KonnectApiClient\:\:\$logger has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Property Drupal\\commerce_konnect\\Service\\KonnectApiClient\:\:\$walletId \(string\) does not accept mixed\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Service/KonnectApiClient.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\PaymentRecorder\:\:lockName\(\) has parameter \$order with no value type specified in iterable type Drupal\\commerce_order\\Entity\\OrderInterface\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PaymentRecorder.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\PaymentRecorder\:\:recordCompleted\(\) has parameter \$order with no value type specified in iterable type Drupal\\commerce_order\\Entity\\OrderInterface\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PaymentRecorder.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\PaymentReferenceGenerator\:\:generate\(\) has parameter \$order with no value type specified in iterable type Drupal\\commerce_order\\Entity\\OrderInterface\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PaymentReferenceGenerator.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\PaymentReferenceGenerator\:\:parse\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/PaymentReferenceGenerator.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 2
+			path: src/Service/SecurityAuditService.php
+
+		-
+			message: '#^Cannot access an offset on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Service/SecurityAuditService.php
+
+		-
+			message: '#^Cannot access offset ''advisories'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Service/SecurityAuditService.php
+
+		-
+			message: '#^Cannot access offset ''cve'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Service/SecurityAuditService.php
+
+		-
+			message: '#^Cannot access offset ''link'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Service/SecurityAuditService.php
+
+		-
+			message: '#^Cannot access offset ''severity'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Service/SecurityAuditService.php
+
+		-
+			message: '#^Cannot access offset ''title'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Service/SecurityAuditService.php
+
+		-
+			message: '#^Cannot use \+\+ on mixed\.$#'
+			identifier: postInc.type
+			count: 2
+			path: src/Service/SecurityAuditService.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\SecurityAuditService\:\:getVulnerabilityReport\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/SecurityAuditService.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\SecurityAuditService\:\:runComposerAudit\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/SecurityAuditService.php
+
+		-
+			message: '#^Parameter \#1 \$string of function strtolower expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/SecurityAuditService.php
+
+		-
+			message: '#^Parameter \#1 \$value of function count expects array\|Countable, mixed given\.$#'
+			identifier: argument.type
+			count: 4
+			path: src/Service/SecurityAuditService.php
+
+		-
+			message: '#^Binary operation "\." between ''Authorization\:…'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Service/SecurityLoggerService.php
+
+		-
+			message: '#^Binary operation "\." between mixed and ''/services/collector'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Service/SecurityLoggerService.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: src/Service/SecurityLoggerService.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\SecurityLoggerService\:\:logSecurityEvent\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/SecurityLoggerService.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\SecurityLoggerService\:\:shipToElk\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/SecurityLoggerService.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\SecurityLoggerService\:\:shipToSiem\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/SecurityLoggerService.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\SecurityLoggerService\:\:shipToSplunk\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/SecurityLoggerService.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\SecurityLoggerService\:\:shipToSyslog\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/SecurityLoggerService.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\SecurityLoggerService\:\:triggerAlert\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/SecurityLoggerService.php
+
+		-
+			message: '#^Parameter \#1 \$url of function curl_init expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/SecurityLoggerService.php
+
+		-
+			message: '#^Parameter \#2 \$message of function syslog expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/SecurityLoggerService.php
+
+		-
+			message: '#^Parameter \#3 \$value of function curl_setopt expects array\|string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Service/SecurityLoggerService.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getKey\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Cannot call method critical\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Cannot call method debug\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Cannot call method getKeyValue\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Cannot call method info\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Cannot call method warning\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 8
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\SecurityValidator\:\:receiverWallet\(\) has parameter \$payment_details with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\SecurityValidator\:\:validateWebhook\(\) has parameter \$order with no value type specified in iterable type Drupal\\commerce_order\\Entity\\OrderInterface\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\SecurityValidator\:\:validateWebhook\(\) has parameter \$webhook_data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\SecurityValidator\:\:validateWebhookTimestamp\(\) has parameter \$webhook_data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\SecurityValidator\:\:verifyPaymentMatchesOrder\(\) has parameter \$order with no value type specified in iterable type Drupal\\commerce_order\\Entity\\OrderInterface\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Method Drupal\\commerce_konnect\\Service\\SecurityValidator\:\:verifyPaymentMatchesOrder\(\) has parameter \$payment_details with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Parameter \#1 \$payment_ref of method Drupal\\commerce_konnect\\Service\\KonnectApiClient\:\:getPaymentDetails\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Parameter \#1 \$payment_ref of method Drupal\\commerce_konnect\\Service\\SecurityValidator\:\:isPaymentDuplicate\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Parameter \#2 \$order_id of method Drupal\\commerce_konnect\\Service\\SecurityValidator\:\:isPaymentDuplicate\(\) expects int, int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Parameter \#3 \$key of function hash_hmac expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/SecurityValidator.php
+
+		-
+			message: '#^Property Drupal\\commerce_konnect\\Service\\SecurityValidator\:\:\$logger has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: src/Service/SecurityValidator.php

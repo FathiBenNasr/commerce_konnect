@@ -32,6 +32,7 @@ services:
     arguments:
       - '@logger.channel.commerce_konnect_security'
       - '@config.factory'
+      - '@plugin.manager.mail'
 
   # Security Audit
   commerce_konnect.security_audit:

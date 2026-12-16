@@ -6,12 +6,14 @@ namespace Drupal\commerce_konnect\Service;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\Core\Mail\MailInterface;
+use Drupal\Core\Mail\MailManagerInterface;
 
 /**
  * Enhanced security logging with SIEM integration.
  *
  * OWASP A09 - Security Logging and Monitoring Failures
- * 
+ *
  * Provides structured logging with optional SIEM shipping.
  *
  * @package Drupal\commerce_konnect\Service
@@ -33,19 +35,30 @@ final class SecurityLoggerService {
   protected ConfigFactoryInterface $configFactory;
 
   /**
+   * The mail manager, for critical alerts (none: alerts are only logged).
+   *
+   * @var \Drupal\Core\Mail\MailManagerInterface|null
+   */
+  protected ?MailManagerInterface $mailManager;
+
+  /**
    * Constructs a SecurityLoggerService.
    *
    * @param \Drupal\Core\Logger\LoggerChannelInterface $logger
    *   The logger.
    * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
    *   The config factory.
+   * @param \Drupal\Core\Mail\MailManagerInterface|null $mail_manager
+   *   The mail manager.
    */
   public function __construct(
     LoggerChannelInterface $logger,
-    ConfigFactoryInterface $config_factory
+    ConfigFactoryInterface $config_factory,
+    ?MailManagerInterface $mail_manager = NULL
   ) {
     $this->logger = $logger;
     $this->configFactory = $config_factory;
+    $this->mailManager = $mail_manager;
   }
 
   /**
@@ -212,7 +225,7 @@ final class SecurityLoggerService {
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
     curl_setopt($ch, CURLOPT_TIMEOUT, 5);
     curl_exec($ch);
-    curl_close($ch);
+    unset($ch);
   }
 
   /**
@@ -286,7 +299,7 @@ final class SecurityLoggerService {
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
     curl_setopt($ch, CURLOPT_TIMEOUT, 5);
     curl_exec($ch);
-    curl_close($ch);
+    unset($ch);
   }
 
   /**
@@ -307,21 +320,56 @@ final class SecurityLoggerService {
     $config = $this->configFactory->get('commerce_konnect.security');
     $alert_email = $config->get('alert_email');
 
-    if (!$alert_email) {
+    if (!is_string($alert_email) || !filter_var($alert_email, FILTER_VALIDATE_EMAIL) || $this->mailManager === NULL) {
       return;
     }
+    $site_mail = $this->configFactory->get('system.site')->get('mail');
+    $site_mail = is_string($site_mail) && filter_var($site_mail, FILTER_VALIDATE_EMAIL) ? $site_mail : $alert_email;
 
-    $subject = '[SECURITY ALERT] commerce_konnect: ' . $event_type;
+    // WHY: never the raw PHP mail function. The event type reaches a header: CR/LF are removed so
+    // that it cannot add headers (CWE-93). Automatic mail carries Reply-To and
+    // Auto-Submitted (RFC 3834), so that replies and absence notices go to a
+    // mailbox that is read.
+    $subject = '[SECURITY ALERT] commerce_konnect: ' . str_replace(["\r", "\n"], ' ', $event_type);
     $body = sprintf(
       "CRITICAL SECURITY EVENT\n\nEvent Type: %s\nMessage: %s\nTimestamp: %s\nIP: %s\n\nContext:\n%s",
       $event_type,
       $message,
-      date('Y-m-d H:i:s', $context['timestamp']),
-      $context['ip_address'],
-      print_r($context, TRUE)
+      date('Y-m-d H:i:s', is_int($context['timestamp'] ?? NULL) ? $context['timestamp'] : time()),
+      is_string($context['ip_address'] ?? NULL) ? $context['ip_address'] : '',
+      (string) json_encode($context, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR)
     );
 
-    mail($alert_email, $subject, $body);
+    $mailer = $this->mailManager->getInstance(['module' => 'commerce_konnect', 'key' => 'security_alert']);
+    if (!$mailer instanceof MailInterface) {
+      $this->logger->error('Security alert e-mail: no mail plugin.');
+      return;
+    }
+    $mail = [
+      'id' => 'commerce_konnect_security_alert',
+      'module' => 'commerce_konnect',
+      'key' => 'security_alert',
+      'to' => $alert_email,
+      'from' => $site_mail,
+      'reply-to' => $site_mail,
+      'langcode' => 'en',
+      'params' => [],
+      'subject' => $subject,
+      'body' => [$body],
+      'headers' => [
+        'MIME-Version' => '1.0',
+        'Content-Type' => 'text/plain; charset=UTF-8; format=flowed; delsp=yes',
+        'Content-Transfer-Encoding' => '8Bit',
+        'From' => $site_mail,
+        'Sender' => $site_mail,
+        'Return-Path' => $site_mail,
+        'Reply-To' => $site_mail,
+        'Auto-Submitted' => 'auto-generated',
+      ],
+    ];
+    if (!$mailer->mail($mailer->format($mail))) {
+      $this->logger->error('Security alert e-mail could not be sent.');
+    }
   }
 
   /**
