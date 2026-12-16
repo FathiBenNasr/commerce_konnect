@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| Version | 3.3.3 |
+| Version | 3.3.4 |
 | Drupal | 10.3, 11 ou 12 |
 | Commerce | 3.2 ou plus |
 | Licence | GPL-2.0-or-later |

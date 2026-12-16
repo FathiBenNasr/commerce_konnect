@@ -53,15 +53,22 @@ class SecurityValidator {
 
   /**
    * Validate webhook data via API verification.
+   *
+   * @param array<string, mixed> $webhook_data
+   *   Webhook data; only paymentRef is read.
+   * @param \Drupal\commerce_order\Entity\OrderInterface $order
+   *   The order the payment claims to settle.
+   *
+   * @return bool
+   *   TRUE if Konnect reports a payment for this order.
    */
   public function validateWebhook(array $webhook_data, OrderInterface $order): bool {
     // Step 1: Extract paymentRef.
-    if (!isset($webhook_data['paymentRef'])) {
+    $payment_ref = Narrow::str($webhook_data['paymentRef'] ?? NULL);
+    if ($payment_ref === '') {
       $this->logger->warning('Webhook missing paymentRef');
       return FALSE;
     }
-
-    $payment_ref = $webhook_data['paymentRef'];
 
     // Step 2: Call API to verify.
     try {
@@ -81,7 +88,8 @@ class SecurityValidator {
 
     // Step 6: Verify status is valid.
     $valid_statuses = ['pending', 'completed', 'failed', 'cancelled'];
-    if (!in_array($payment_details['status'], $valid_statuses)) {
+    // Strict: a loose in_array() accepted TRUE as a valid status.
+    if (!in_array(Narrow::str($payment_details['status'] ?? NULL), $valid_statuses, TRUE)) {
       $this->logger->warning('Invalid payment status: @status', [
         '@status' => $payment_details['status'],
       ]);
@@ -89,7 +97,7 @@ class SecurityValidator {
     }
 
     // Step 7: Check for duplicate.
-    if ($this->isPaymentDuplicate($payment_ref, $order->id())) {
+    if ($this->isPaymentDuplicate($payment_ref, (string) $order->id())) {
       $this->logger->info('Duplicate webhook ignored: @ref', ['@ref' => $payment_ref]);
       return TRUE;
     }
@@ -110,7 +118,7 @@ class SecurityValidator {
    * - receiver wallet: ours, or a payment made to the attacker's own wallet
    *   under our order number would settle the order.
    *
-   * @param array $payment_details
+   * @param array<string, mixed> $payment_details
    *   The "payment" object returned by KonnectApiClient::getPaymentDetails().
    * @param \Drupal\commerce_order\Entity\OrderInterface $order
    *   The order the payment claims to settle.
@@ -126,12 +134,12 @@ class SecurityValidator {
     }
 
     $checks = [
-      'orderId' => [(string) ($payment_details['orderId'] ?? ''), (string) $order->getOrderNumber()],
+      'orderId' => [Narrow::str($payment_details['orderId'] ?? NULL), (string) $order->getOrderNumber()],
       'amount' => [
         is_int($payment_details['amount'] ?? NULL) ? $payment_details['amount'] : NULL,
         KonnectApiClient::toMillimes($total_price->getNumber()),
       ],
-      'token' => [(string) ($payment_details['token'] ?? ''), (string) $total_price->getCurrencyCode()],
+      'token' => [Narrow::str($payment_details['token'] ?? NULL), $total_price->getCurrencyCode()],
       'receiverWallet' => [self::receiverWallet($payment_details), $this->apiClient->getWalletId()],
     ];
 
@@ -150,6 +158,12 @@ class SecurityValidator {
 
   /**
    * The receiver wallet id of a payment, whichever shape the API returns.
+   *
+   * @param array<string, mixed> $payment_details
+   *   The payment.
+   *
+   * @return string|null
+   *   The wallet id, or NULL when absent.
    */
   protected static function receiverWallet(array $payment_details): ?string {
     $wallet = $payment_details['receiverWalletId'] ?? $payment_details['receiverWallet'] ?? NULL;
@@ -161,8 +175,11 @@ class SecurityValidator {
 
   /**
    * Check if payment already processed.
+   *
+   * WHY: an entity id is a string once loaded from the database; declared as
+   * int under strict_types, every validation ended in a TypeError.
    */
-  public function isPaymentDuplicate(string $payment_ref, int $order_id): bool {
+  public function isPaymentDuplicate(string $payment_ref, int|string $order_id): bool {
     $storage = $this->entityTypeManager->getStorage('commerce_payment');
 
     $query = $storage->getQuery()
@@ -253,7 +270,7 @@ class SecurityValidator {
    *
    * OWASP ASVS V9.1: Reject stale requests
    *
-   * @param array $webhook_data
+   * @param array<string, mixed> $webhook_data
    *   Webhook payload.
    *
    * @return bool
@@ -261,12 +278,13 @@ class SecurityValidator {
    */
   public function validateWebhookTimestamp(array $webhook_data): bool {
     // Step 1: Check timestamp field exists.
-    if (!isset($webhook_data['timestamp'])) {
+    // A timestamp that is not plainly an integer is refused, like a missing
+    // one: (int) cast a list or a word to 0 or 1.
+    $webhook_timestamp = Narrow::int($webhook_data['timestamp'] ?? NULL);
+    if ($webhook_timestamp <= 0) {
       $this->logger->warning('SECURITY: Webhook missing timestamp field');
       return FALSE;
     }
-
-    $webhook_timestamp = (int) $webhook_data['timestamp'];
     $current_timestamp = time();
 
     // Step 2: Calculate age.

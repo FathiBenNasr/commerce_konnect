@@ -74,10 +74,10 @@ class KonnectApiClient {
 
     $config = $this->configFactory->get('commerce_payment.commerce_payment_gateway.konnect');
     $mode = $config->get('mode') ?? 'test';
-    $this->walletId = $config->get('configuration.wallet_id') ?? '';
+    $this->walletId = Narrow::str($config->get('configuration.wallet_id'));
     // WHY: the Host header is client-controlled; URLs sent to Konnect are built
     // from configuration only (host header poisoning).
-    $this->siteBaseUrl = rtrim((string) ($config->get('configuration.site_base_url') ?? ''), '/');
+    $this->siteBaseUrl = rtrim(Narrow::str($config->get('configuration.site_base_url')), '/');
 
     $this->apiBaseUrl = ($mode === 'live')
       ? 'https://api.konnect.network'
@@ -86,6 +86,12 @@ class KonnectApiClient {
 
   /**
    * Initialize payment with Konnect.
+   *
+   * @param \Drupal\commerce_order\Entity\OrderInterface $order
+   *   The order to pay.
+   *
+   * @return array{payUrl: string, paymentRef: string}
+   *   The Konnect payment page and payment reference.
    */
   public function initPayment(OrderInterface $order): array {
     if (!str_starts_with($this->siteBaseUrl, 'https://')) {
@@ -108,6 +114,9 @@ class KonnectApiClient {
     }
 
     $total_price = $order->getTotalPrice();
+    if ($total_price === NULL) {
+      throw new KonnectApiException('Order has no total');
+    }
     $amount_millimes = self::toMillimes($total_price->getNumber());
 
     $order_number = $order->getOrderNumber();
@@ -159,20 +168,26 @@ class KonnectApiClient {
         ]);
 
         $body = (string) $response->getBody();
-        $data = json_decode($body, TRUE);
+        $data = Narrow::map(json_decode($body, TRUE));
+        $pay_url = Narrow::str($data['payUrl'] ?? NULL);
+        $payment_ref = Narrow::str($data['paymentRef'] ?? NULL);
 
-        if (!isset($data['payUrl']) || !isset($data['paymentRef'])) {
+        if ($pay_url === '' || $payment_ref === '') {
           throw new KonnectApiException('Invalid API response');
+        }
+        if (!self::isPaymentPageUrl($pay_url)) {
+          // Never send a buyer to an address that is not a Konnect page.
+          throw new KonnectApiException('Konnect returned an unexpected payment page URL');
         }
 
         $this->logger->info('Payment initialized: @order, ref: @ref', [
           '@order' => $order_number,
-          '@ref' => $data['paymentRef'],
+          '@ref' => $payment_ref,
         ]);
 
         return [
-          'payUrl' => $data['payUrl'],
-          'paymentRef' => $data['paymentRef'],
+          'payUrl' => $pay_url,
+          'paymentRef' => $payment_ref,
         ];
       }
       catch (RequestException $e) {
@@ -193,7 +208,24 @@ class KonnectApiClient {
   }
 
   /**
+   * Whether a URL is an HTTPS konnect.network page without credentials.
+   */
+  public static function isPaymentPageUrl(string $url): bool {
+    $parts = parse_url($url);
+    return is_array($parts)
+      && ($parts['scheme'] ?? '') === 'https'
+      && !isset($parts['user']) && !isset($parts['pass'])
+      && preg_match('/^([a-z0-9-]+\.)*konnect\.network$/', strtolower($parts['host'] ?? '')) === 1;
+  }
+
+  /**
    * Get payment details from Konnect.
+   *
+   * @param string $payment_ref
+   *   The 24-character Konnect payment reference.
+   *
+   * @return array<string, mixed>
+   *   The payment, with at least paymentRef, orderId, amount, token, status.
    */
   public function getPaymentDetails(string $payment_ref): array {
     if (strlen($payment_ref) !== 24 || !ctype_alnum($payment_ref)) {
@@ -209,13 +241,12 @@ class KonnectApiClient {
       ]);
 
       $body = (string) $response->getBody();
-      $data = json_decode($body, TRUE);
-
-      if (!isset($data['payment'])) {
+      $data = Narrow::map(json_decode($body, TRUE));
+      $payment = Narrow::map($data['payment'] ?? NULL);
+      if ($payment === []) {
         throw new KonnectApiException('Invalid API response');
       }
 
-      $payment = $data['payment'];
       $required = ['paymentRef', 'orderId', 'amount', 'token', 'status'];
       foreach ($required as $field) {
         if (!isset($payment[$field])) {
@@ -225,7 +256,7 @@ class KonnectApiClient {
 
       $this->logger->info('Payment details: @ref, status: @status', [
         '@ref' => $payment_ref,
-        '@status' => $payment['status'],
+        '@status' => Narrow::str($payment['status']),
       ]);
 
       return $payment;
@@ -261,6 +292,9 @@ class KonnectApiClient {
    *
    * @throws \Drupal\commerce_konnect\Exception\KonnectApiException
    *   When the key is missing: no call leaves without authentication.
+   *
+   * @return array<string, string>
+   *   The request headers.
    */
   protected function headers(): array {
     $key = $this->keyRepository->getKey('konnect_api_key');

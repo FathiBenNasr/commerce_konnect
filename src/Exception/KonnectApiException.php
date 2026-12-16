@@ -27,7 +27,7 @@ class KonnectApiException extends \Exception {
   /**
    * Konnect API error details (if available).
    *
-   * @var array
+   * @var array<string, mixed>
    */
   protected array $errorDetails = [];
 
@@ -57,7 +57,7 @@ class KonnectApiException extends \Exception {
   /**
    * Set error details from API response.
    *
-   * @param array $details
+   * @param array<string, mixed> $details
    *   Error details from Konnect API.
    *
    * @return $this
@@ -70,7 +70,7 @@ class KonnectApiException extends \Exception {
   /**
    * Get error details.
    *
-   * @return array
+   * @return array<string, mixed>
    *   Error details.
    */
   public function getErrorDetails(): array {

@@ -11,7 +11,7 @@
  ],
  "commande non liée": [
   "src/Service/SecurityValidator.php",
-  "'orderId' => [(string) ($payment_details['orderId'] ?? ''), (string) $order->getOrderNumber()],",
+  "'orderId' => [Narrow::str($payment_details['orderId'] ?? NULL), (string) $order->getOrderNumber()],",
   ""
  ],
  "portefeuille non vérifié": [
@@ -21,7 +21,7 @@
  ],
  "devise non vérifiée": [
   "src/Service/SecurityValidator.php",
-  "'token' => [(string) ($payment_details['token'] ?? ''), (string) $total_price->getCurrencyCode()],",
+  "'token' => [Narrow::str($payment_details['token'] ?? NULL), $total_price->getCurrencyCode()],",
   ""
  ],
  "portefeuille vide accepté": [
@@ -61,7 +61,7 @@
  ],
  "statut d'autrui": [
   "src/Controller/KonnectApiController.php",
-  "if ($this->loadOwnedOrder(['order_number' => (string) $payment_details['orderId']]) === NULL) {",
+  "if ($this->loadOwnedOrder(['order_number' => Narrow::str($payment_details['orderId'] ?? NULL)]) === NULL) {",
   "if (FALSE) {"
  ],
  "webhook sans liaison": [
@@ -183,5 +183,45 @@
   "src/Service/KonnectApiClient.php",
   "$key = $this->keyRepository->getKey('konnect_api_key');",
   "$key = NULL;"
+ ],
+ "M1 identifiant de commande entier strict": [
+  "src/Service/SecurityValidator.php",
+  "int|string $order_id",
+  "int $order_id"
+ ],
+ "M2 in_array lâche": [
+  "src/Service/SecurityValidator.php",
+  "in_array(Narrow::str($payment_details['status'] ?? NULL), $valid_statuses, TRUE)",
+  "in_array($payment_details['status'] ?? NULL, $valid_statuses)"
+ ],
+ "M3 horodatage forcé en entier": [
+  "src/Service/SecurityValidator.php",
+  "$webhook_timestamp = Narrow::int($webhook_data['timestamp'] ?? NULL);",
+  "$webhook_timestamp = (int) ($webhook_data['timestamp'] ?? 0);"
+ ],
+ "M4 page de paiement non vérifiée": [
+  "src/Service/KonnectApiClient.php",
+  "if (!self::isPaymentPageUrl($pay_url)) {",
+  "if (FALSE) {"
+ ],
+ "M5 hôte konnect non ancré": [
+  "src/Service/KonnectApiClient.php",
+  "'/^([a-z0-9-]+\\.)*konnect\\.network$/'",
+  "'/konnect\\.network/'"
+ ],
+ "M6 retour sans référence accepté": [
+  "src/Plugin/Commerce/PaymentGateway/Konnect.php",
+  "      throw new PaymentGatewayException('Konnect payment reference missing.');",
+  "      return;"
+ ],
+ "M7 retour non terminé accepté": [
+  "src/Plugin/Commerce/PaymentGateway/Konnect.php",
+  "      throw new PaymentGatewayException('Konnect did not confirm the payment.');",
+  "      return;"
+ ],
+ "M8 champ webhook de forme libre": [
+  "src/Controller/KonnectWebhookController.php",
+  "if (!preg_match('/^[1-9][0-9]{0,18}$/', Narrow::str($data['orderId']))) {",
+  "if (!is_numeric($data['orderId'])) {"
  ]
 }

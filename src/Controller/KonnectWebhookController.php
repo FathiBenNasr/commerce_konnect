@@ -5,6 +5,12 @@ declare(strict_types=1);
 namespace Drupal\commerce_konnect\Controller;
 
 use Drupal\commerce_order\Entity\OrderInterface;
+use Drupal\Component\Datetime\TimeInterface;
+use Drupal\commerce_konnect\Service\KonnectApiClient;
+use Drupal\commerce_konnect\Service\Narrow;
+use Drupal\commerce_konnect\Service\PaymentRecorder;
+use Drupal\commerce_konnect\Service\SecurityValidator;
+use Drupal\commerce_konnect\Service\TypedService;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Flood\FloodInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -76,15 +82,11 @@ final class KonnectWebhookController extends ControllerBase {
    */
   public static function create(ContainerInterface $container): self {
     $instance = new static();
-    $instance->apiClient = $container->get('commerce_konnect.api_client');
-    $instance->securityValidator = $container->get('commerce_konnect.security_validator');
-    $instance->paymentRecorder = $container->get('commerce_konnect.payment_recorder');
-    $instance->time = $container->get('datetime.time');
-    $flood = $container->get('flood');
-    if (!$flood instanceof FloodInterface) {
-      throw new \LogicException('Service flood does not implement FloodInterface.');
-    }
-    $instance->flood = $flood;
+    $instance->apiClient = TypedService::get($container, 'commerce_konnect.api_client', KonnectApiClient::class);
+    $instance->securityValidator = TypedService::get($container, 'commerce_konnect.security_validator', SecurityValidator::class);
+    $instance->paymentRecorder = TypedService::get($container, 'commerce_konnect.payment_recorder', PaymentRecorder::class);
+    $instance->time = TypedService::get($container, 'datetime.time', TimeInterface::class);
+    $instance->flood = TypedService::get($container, 'flood', FloodInterface::class);
     return $instance;
   }
 
@@ -144,7 +146,7 @@ final class KonnectWebhookController extends ControllerBase {
     }
 
     // Parse webhook data after signature verification.
-    $webhook_data = json_decode($content, TRUE);
+    $webhook_data = Narrow::map(json_decode($content, TRUE));
 
     // SECURITY 3: Basic data validation.
     if (!$this->validateWebhookData($webhook_data)) {
@@ -165,8 +167,8 @@ final class KonnectWebhookController extends ControllerBase {
       return new Response('Webhook expired or invalid timestamp', 403);
     }
 
-    $payment_ref = $webhook_data['paymentRef'];
-    $order_id = $webhook_data['orderId'];
+    $payment_ref = Narrow::str($webhook_data['paymentRef']);
+    $order_id = Narrow::str($webhook_data['orderId']);
 
     // SECURITY 4: Re-query API to verify payment (CRITICAL).
     // NEVER trust webhook data - always verify with API.
@@ -303,14 +305,14 @@ final class KonnectWebhookController extends ControllerBase {
   /**
    * Validate webhook data structure.
    *
-   * @param array|null $data
-   *   Webhook data.
+   * @param array<string, mixed> $data
+   *   Webhook data ([] when the body is not a JSON object).
    *
    * @return bool
    *   TRUE if valid.
    */
-  protected function validateWebhookData(?array $data): bool {
-    if ($data === NULL) {
+  protected function validateWebhookData(array $data): bool {
+    if ($data === []) {
       return FALSE;
     }
 
@@ -323,12 +325,14 @@ final class KonnectWebhookController extends ControllerBase {
     }
 
     // Validate paymentRef format.
-    if (!preg_match('/^[A-Za-z0-9\-]{10,100}$/', $data['paymentRef'])) {
+    // A list or an object where a string is expected is refused here, before
+    // it reaches preg_match() or the order storage.
+    if (!preg_match('/^[A-Za-z0-9\-]{10,100}$/', Narrow::str($data['paymentRef']))) {
       return FALSE;
     }
 
-    // Validate orderId is numeric.
-    if (!is_numeric($data['orderId'])) {
+    // Validate orderId is a positive integer.
+    if (!preg_match('/^[1-9][0-9]{0,18}$/', Narrow::str($data['orderId']))) {
       return FALSE;
     }
 
@@ -338,9 +342,9 @@ final class KonnectWebhookController extends ControllerBase {
   /**
    * Verify webhook data matches API response.
    *
-   * @param array $webhook_data
+   * @param array<string, mixed> $webhook_data
    *   Webhook data.
-   * @param array $api_data
+   * @param array<string, mixed> $api_data
    *   API response data.
    *
    * @return bool
@@ -367,7 +371,7 @@ final class KonnectWebhookController extends ControllerBase {
    *   The order.
    * @param string $payment_ref
    *   Payment reference.
-   * @param array $payment_details
+   * @param array<string, mixed> $payment_details
    *   Payment details.
    *
    * @throws \Drupal\Core\Entity\EntityStorageException
@@ -387,12 +391,10 @@ final class KonnectWebhookController extends ControllerBase {
    *
    * @param string $message
    *   Message.
-   * @param array $context
+   * @param array<string, mixed> $context
    *   Context.
    * @param string $level
-   *   Log level (info, warning, error, critical).
-   *
-   *   PSR-3 compliant logging.
+   *   Log level (info, warning, error, critical), PSR-3.
    */
   protected function logSecurityEvent(string $message, array $context = [], string $level = 'info'): void {
     $logger = $this->getLogger('commerce_konnect_security');

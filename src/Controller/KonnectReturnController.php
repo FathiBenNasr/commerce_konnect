@@ -5,7 +5,14 @@ declare(strict_types=1);
 namespace Drupal\commerce_konnect\Controller;
 
 use Drupal\commerce_order\Entity\OrderInterface;
+use Drupal\Component\Datetime\TimeInterface;
+use Drupal\commerce_konnect\Service\KonnectApiClient;
+use Drupal\commerce_konnect\Service\Narrow;
+use Drupal\commerce_konnect\Service\PaymentRecorder;
+use Drupal\commerce_konnect\Service\SecurityValidator;
+use Drupal\commerce_konnect\Service\TypedService;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Session\AccountInterface;
@@ -62,10 +69,10 @@ final class KonnectReturnController extends ControllerBase {
    */
   public static function create(ContainerInterface $container): self {
     $instance = new static();
-    $instance->apiClient = $container->get('commerce_konnect.api_client');
-    $instance->securityValidator = $container->get('commerce_konnect.security_validator');
-    $instance->paymentRecorder = $container->get('commerce_konnect.payment_recorder');
-    $instance->time = $container->get('datetime.time');
+    $instance->apiClient = TypedService::get($container, 'commerce_konnect.api_client', KonnectApiClient::class);
+    $instance->securityValidator = TypedService::get($container, 'commerce_konnect.security_validator', SecurityValidator::class);
+    $instance->paymentRecorder = TypedService::get($container, 'commerce_konnect.payment_recorder', PaymentRecorder::class);
+    $instance->time = TypedService::get($container, 'datetime.time', TimeInterface::class);
     return $instance;
   }
 
@@ -94,12 +101,12 @@ final class KonnectReturnController extends ControllerBase {
    */
   public function handleReturn(OrderInterface $order, Request $request): Response {
     // SECURITY: Get payment reference from query (but DON'T TRUST IT).
-    $payment_ref = $request->query->get('payment_ref');
+    $payment_ref = Narrow::str($request->query->get('payment_ref'));
 
     // SECURITY: Validate payment reference format.
     if (!$this->validatePaymentReference($payment_ref)) {
       $this->logSecurityEvent('Invalid payment reference format', [
-        'payment_ref' => $payment_ref ?? 'null',
+        'payment_ref' => $payment_ref,
         'order_id' => $order->id(),
         'user_id' => $this->currentUser()->id(),
         'ip' => $request->getClientIp(),
@@ -227,16 +234,14 @@ final class KonnectReturnController extends ControllerBase {
   /**
    * Validate payment reference format.
    *
-   * @param string|null $payment_ref
-   *   The payment reference.
+   * @param string $payment_ref
+   *   The payment reference ('' when absent).
    *
    * @return bool
    *   TRUE if valid.
-   *
-   *   PSR-1: Method names MUST be camelCase
    */
-  protected function validatePaymentReference(?string $payment_ref): bool {
-    if ($payment_ref === NULL || $payment_ref === '') {
+  protected function validatePaymentReference(string $payment_ref): bool {
+    if ($payment_ref === '') {
       return FALSE;
     }
 
@@ -251,7 +256,7 @@ final class KonnectReturnController extends ControllerBase {
    *   The order.
    * @param string $payment_ref
    *   Payment reference.
-   * @param array $payment_details
+   * @param array<string, mixed> $payment_details
    *   Payment details from API.
    *
    * @throws \Drupal\Core\Entity\EntityStorageException
@@ -283,8 +288,8 @@ final class KonnectReturnController extends ControllerBase {
     $this->logSecurityEvent('Payment completed successfully', [
       'payment_ref' => $payment_ref,
       'order_id' => $order->id(),
-      'amount' => $order->getTotalPrice()->getNumber(),
-      'payment_id' => $payment->id(),
+      'amount' => $order->getTotalPrice()?->getNumber(),
+      'payment_id' => $payment instanceof EntityInterface ? $payment->id() : NULL,
     ]);
   }
 
@@ -293,10 +298,8 @@ final class KonnectReturnController extends ControllerBase {
    *
    * @param string $message
    *   Log message.
-   * @param array $context
-   *   Context data.
-   *
-   *   PSR-3: Logger interface compliant.
+   * @param array<string, mixed> $context
+   *   Context data (PSR-3).
    */
   protected function logSecurityEvent(string $message, array $context = []): void {
     $this->getLogger('commerce_konnect_security')->info($message, $context);

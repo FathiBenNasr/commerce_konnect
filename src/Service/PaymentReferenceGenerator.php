@@ -21,6 +21,12 @@ class PaymentReferenceGenerator {
 
   /**
    * Parse payment reference to extract components.
+   *
+   * @param string $payment_ref
+   *   A reference built by generate().
+   *
+   * @return array{order_number: string, konnect_ref: string}|array{}
+   *   Its parts, or [] when it is not one of ours.
    */
   public function parse(string $payment_ref): array {
     if (!str_starts_with($payment_ref, 'GTH-KONNECT-')) {

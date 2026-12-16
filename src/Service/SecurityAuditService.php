@@ -54,7 +54,7 @@ final class SecurityAuditService {
   /**
    * Run composer audit to check for vulnerabilities.
    *
-   * @return array
+   * @return array{vulnerabilities_found: int, packages_checked: int, critical: list<array<string, string>>, high: list<array<string, string>>, medium: list<array<string, string>>, low: list<array<string, string>>}
    *   Audit results with vulnerabilities found.
    */
   public function runComposerAudit(): array {
@@ -68,7 +68,6 @@ final class SecurityAuditService {
     ];
 
     try {
-      // Execute composer audit
       // An argument array, never a shell string.
       $json_output = '';
       $process = proc_open(['composer', 'audit', '--format=json'], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
@@ -78,33 +77,40 @@ final class SecurityAuditService {
         fclose($pipes[2]);
         proc_close($process);
       }
-      $audit_data = json_decode($json_output, TRUE);
+      $audit_data = Narrow::map(json_decode($json_output, TRUE));
 
-      if ($audit_data && isset($audit_data['advisories'])) {
-        foreach ($audit_data['advisories'] as $package => $advisories) {
-          $results['packages_checked']++;
+      foreach (Narrow::map($audit_data['advisories'] ?? NULL) as $package => $advisories) {
+        $results['packages_checked']++;
+        if (!is_array($advisories)) {
+          continue;
+        }
 
-          foreach ($advisories as $advisory) {
-            $severity = strtolower($advisory['severity'] ?? 'medium');
-            $results['vulnerabilities_found']++;
+        foreach ($advisories as $advisory) {
+          $advisory = Narrow::map($advisory);
+          // An unknown or missing severity counts as medium, never as a
+          // bucket of its own that the totals below would not see.
+          $severity = strtolower(Narrow::str($advisory['severity'] ?? NULL));
+          if (!in_array($severity, ['critical', 'high', 'medium', 'low'], TRUE)) {
+            $severity = 'medium';
+          }
+          $results['vulnerabilities_found']++;
 
-            $vulnerability = [
-              'package' => $package,
-              'cve' => $advisory['cve'] ?? 'N/A',
-              'title' => $advisory['title'] ?? 'Unknown',
-              'link' => $advisory['link'] ?? '',
-            ];
+          $vulnerability = [
+            'package' => $package,
+            'cve' => Narrow::str($advisory['cve'] ?? NULL) ?: 'N/A',
+            'title' => Narrow::str($advisory['title'] ?? NULL) ?: 'Unknown',
+            'link' => Narrow::str($advisory['link'] ?? NULL),
+          ];
 
-            $results[$severity][] = $vulnerability;
+          $results[$severity][] = $vulnerability;
 
-            // Log critical and high vulnerabilities.
-            if (in_array($severity, ['critical', 'high'])) {
-              $this->logger->critical('Security vulnerability found: @package - @title (CVE: @cve)', [
-                '@package' => $package,
-                '@title' => $vulnerability['title'],
-                '@cve' => $vulnerability['cve'],
-              ]);
-            }
+          // Log critical and high vulnerabilities.
+          if ($severity === 'critical' || $severity === 'high') {
+            $this->logger->critical('Security vulnerability found: @package - @title (CVE: @cve)', [
+              '@package' => $package,
+              '@title' => $vulnerability['title'],
+              '@cve' => $vulnerability['cve'],
+            ]);
           }
         }
       }
@@ -150,7 +156,7 @@ final class SecurityAuditService {
   /**
    * Get vulnerability report for admin display.
    *
-   * @return array
+   * @return array<string, mixed>
    *   Formatted report data.
    */
   public function getVulnerabilityReport(): array {

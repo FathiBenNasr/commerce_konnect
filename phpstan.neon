@@ -10,6 +10,9 @@ parameters:
     treatPhpDocTypesAsCertain: false
     # LockBackendInterface::acquire() changes state: a second call after wait() may succeed.
     rememberPossiblyImpureFunctionValues: false
-includes:
-    # Existing findings at level max (16 December 2026): this file may only shrink.
-    - phpstan-baseline.neon
+    ignoreErrors:
+        # Content entities are Traversable without a generic value type in Drupal core:
+        # the only accepted exception at level max.
+        -
+            identifier: missingType.iterableValue
+            message: '#iterable type Drupal\\commerce_(order|payment)\\Entity\\(OrderInterface|PaymentInterface)\.$#'

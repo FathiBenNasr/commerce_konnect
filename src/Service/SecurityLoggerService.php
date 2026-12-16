@@ -70,7 +70,7 @@ final class SecurityLoggerService {
    *   Severity level (info, warning, error, critical).
    * @param string $message
    *   Log message.
-   * @param array $context
+   * @param array<string, mixed> $context
    *   Context data.
    */
   public function logSecurityEvent(
@@ -125,7 +125,7 @@ final class SecurityLoggerService {
    *   Severity level.
    * @param string $message
    *   Log message.
-   * @param array $context
+   * @param array<string, mixed> $context
    *   Context data.
    */
   protected function shipToSiem(
@@ -168,6 +168,15 @@ final class SecurityLoggerService {
 
   /**
    * Ship to Syslog.
+   *
+   * @param string $event_type
+   *   Event type.
+   * @param string $severity
+   *   Severity level.
+   * @param string $message
+   *   Log message.
+   * @param array<string, mixed> $context
+   *   Context data.
    */
   protected function shipToSyslog(
     string $event_type,
@@ -175,13 +184,13 @@ final class SecurityLoggerService {
     string $message,
     array $context,
   ): void {
-    $syslog_message = json_encode([
+    $syslog_message = (string) json_encode([
       'service' => 'commerce_konnect',
       'event_type' => $event_type,
       'severity' => $severity,
       'message' => $message,
       'context' => $context,
-    ]);
+    ], JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR);
 
     $priority = $this->getSyslogPriority($severity);
     syslog($priority, $syslog_message);
@@ -189,6 +198,15 @@ final class SecurityLoggerService {
 
   /**
    * Ship to ELK Stack (Elasticsearch).
+   *
+   * @param string $event_type
+   *   Event type.
+   * @param string $severity
+   *   Severity level.
+   * @param string $message
+   *   Log message.
+   * @param array<string, mixed> $context
+   *   Context data.
    */
   protected function shipToElk(
     string $event_type,
@@ -197,9 +215,9 @@ final class SecurityLoggerService {
     array $context,
   ): void {
     $config = $this->configFactory->get('commerce_konnect.security');
-    $elk_url = $config->get('elk_url');
+    $elk_url = Narrow::str($config->get('elk_url'));
 
-    if (!$elk_url) {
+    if ($elk_url === '') {
       return;
     }
 
@@ -212,7 +230,7 @@ final class SecurityLoggerService {
       'context' => $context,
     ];
 
-    if (!self::isShippableUrl((string) $elk_url)) {
+    if (!self::isShippableUrl($elk_url)) {
       return;
     }
 
@@ -220,7 +238,7 @@ final class SecurityLoggerService {
     $ch = curl_init($elk_url);
     self::restrictToHttps($ch);
     curl_setopt($ch, CURLOPT_POST, TRUE);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+    curl_setopt($ch, CURLOPT_POSTFIELDS, (string) json_encode($data, JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR));
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
     curl_setopt($ch, CURLOPT_TIMEOUT, 5);
@@ -260,6 +278,15 @@ final class SecurityLoggerService {
 
   /**
    * Ship to Splunk.
+   *
+   * @param string $event_type
+   *   Event type.
+   * @param string $severity
+   *   Severity level.
+   * @param string $message
+   *   Log message.
+   * @param array<string, mixed> $context
+   *   Context data.
    */
   protected function shipToSplunk(
     string $event_type,
@@ -268,10 +295,11 @@ final class SecurityLoggerService {
     array $context,
   ): void {
     $config = $this->configFactory->get('commerce_konnect.security');
-    $splunk_url = $config->get('splunk_url');
-    $splunk_token = $config->get('splunk_token');
+    $splunk_url = Narrow::str($config->get('splunk_url'));
+    // The token reaches a header: CR/LF would add headers of their own.
+    $splunk_token = str_replace(["\r", "\n"], '', Narrow::str($config->get('splunk_token')));
 
-    if (!$splunk_url || !$splunk_token || !self::isShippableUrl((string) $splunk_url)) {
+    if ($splunk_url === '' || $splunk_token === '' || !self::isShippableUrl($splunk_url)) {
       return;
     }
 
@@ -291,7 +319,7 @@ final class SecurityLoggerService {
     $ch = curl_init($splunk_url . '/services/collector');
     self::restrictToHttps($ch);
     curl_setopt($ch, CURLOPT_POST, TRUE);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($event));
+    curl_setopt($ch, CURLOPT_POSTFIELDS, (string) json_encode($event, JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR));
     curl_setopt($ch, CURLOPT_HTTPHEADER, [
       'Authorization: Splunk ' . $splunk_token,
       'Content-Type: application/json',
@@ -309,7 +337,7 @@ final class SecurityLoggerService {
    *   Event type.
    * @param string $message
    *   Alert message.
-   * @param array $context
+   * @param array<string, mixed> $context
    *   Context data.
    */
   protected function triggerAlert(

@@ -5,6 +5,36 @@ All notable changes to commerce_konnect are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.3.4] - 2026-12-16
+
+### Security
+- **An order could be placed without being paid** through Commerce's standard
+  payment return route: the gateway's `onReturn()` only showed a message when
+  the payment reference was missing, the validation failed or the payment was
+  not completed, and Commerce then moved the checkout on and placed the
+  order. Every failure now throws `PaymentGatewayException`, which sends the
+  customer back to the payment step.
+- The buyer is only redirected to an HTTPS `konnect.network` page: any other
+  `payUrl` returned by the API is refused.
+- Values read from Konnect, from webhooks and from configuration are narrowed
+  before use: a list or an object where a string or a number is expected is
+  refused (fail closed) instead of being cast. A payment status of `true` no
+  longer passes the loose status check, a timestamp such as `1765900000abc`
+  is refused, and a webhook `orderId` must be a positive integer.
+- Composer advisories with an unknown severity are counted as medium instead
+  of vanishing from the totals; the Splunk token can no longer inject headers.
+
+### Fixed
+- **Validating a payment ended in a TypeError**: the duplicate check declared
+  the order id as `int` under `strict_types`, while a loaded order's id is a
+  string. It affected the gateway's return.
+- The offsite form and the gateway plugin receive their services by
+  injection.
+
+### Changed
+- PHPStan level `max` with **no baseline**: the 120 remaining findings are
+  fixed and `phpstan-baseline.neon` is removed. 48 tests, 45 mutants.
+
 ## [3.3.3] - 2026-12-16
 
 ### Security

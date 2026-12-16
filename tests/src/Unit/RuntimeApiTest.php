@@ -30,7 +30,7 @@ final class RuntimeApiTest extends TestCase
         foreach (['Controller/KonnectReturnController.php', 'Controller/KonnectWebhookController.php'] as $file) {
             $src = self::source($file);
             self::assertStringNotContainsString('$this->time()', $src, "{$file}: ControllerBase has no time()");
-            self::assertStringContainsString("\$instance->time = \$container->get('datetime.time');", $src, $file);
+            self::assertStringContainsString("\$instance->time = TypedService::get(\$container, 'datetime.time', TimeInterface::class);", $src, $file);
             self::assertStringContainsString('$this->time->getRequestTime()', $src, $file);
         }
     }

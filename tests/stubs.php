@@ -154,6 +154,8 @@ namespace Symfony\Component\HttpFoundation {
 }
 
 namespace {
+    require_once __DIR__ . '/../src/Service/Narrow.php';
+    require_once __DIR__ . '/../src/Service/TypedService.php';
     if (!\class_exists('Drupal')) {
         /** The service container, as a plain registry. */
         class Drupal
@@ -199,7 +201,7 @@ namespace {
     class StubOrder implements \Drupal\commerce_order\Entity\OrderInterface
     {
         public function __construct(
-            private int $id,
+            private int|string $id,
             private string $number,
             private string $total,
             private int $customer = 7,

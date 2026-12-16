@@ -7,6 +7,8 @@ namespace Drupal\commerce_konnect\Controller;
 use Drupal\commerce_order\Entity\OrderInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\commerce_konnect\Service\KonnectApiClient;
+use Drupal\commerce_konnect\Service\Narrow;
+use Drupal\commerce_konnect\Service\TypedService;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -32,11 +34,7 @@ final class KonnectApiController extends ControllerBase {
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): static {
-    $api_client = $container->get('commerce_konnect.api_client');
-    if (!$api_client instanceof KonnectApiClient) {
-      throw new \LogicException('Service commerce_konnect.api_client is not a KonnectApiClient.');
-    }
-    return new static($api_client);
+    return new static(TypedService::get($container, 'commerce_konnect.api_client', KonnectApiClient::class));
   }
 
   /**
@@ -109,7 +107,7 @@ final class KonnectApiController extends ControllerBase {
       return $this->error('NOT_FOUND', 'Payment not found', 404);
     }
 
-    if ($this->loadOwnedOrder(['order_number' => (string) $payment_details['orderId']]) === NULL) {
+    if ($this->loadOwnedOrder(['order_number' => Narrow::str($payment_details['orderId'] ?? NULL)]) === NULL) {
       return $this->error('NOT_FOUND', 'Payment not found', 404);
     }
 
@@ -118,7 +116,7 @@ final class KonnectApiController extends ControllerBase {
       'data' => [
         'status' => $payment_details['status'],
         'order_id' => $payment_details['orderId'],
-        'amount' => number_format($payment_details['amount'] / 1000, 3, '.', ''),
+        'amount' => number_format(Narrow::int($payment_details['amount'] ?? NULL) / 1000, 3, '.', ''),
         'currency' => $payment_details['token'],
         'paid_at' => $payment_details['paidAt'] ?? NULL,
       ],
@@ -132,6 +130,12 @@ final class KonnectApiController extends ControllerBase {
    * WHY: one answer (NULL) for "does not exist" and "not yours", so the API is
    * no oracle for enumerating orders (IDOR, CWE-639). Anonymous users own
    * nothing here.
+   *
+   * @param array<string, int|string> $properties
+   *   Order fields to match.
+   *
+   * @return \Drupal\commerce_order\Entity\OrderInterface|null
+   *   The order, or NULL when it does not exist or is not the user's.
    */
   protected function loadOwnedOrder(array $properties): ?OrderInterface {
     $account = $this->currentUser();
@@ -164,7 +168,8 @@ final class KonnectApiController extends ControllerBase {
    */
   public function getPaymentMethods(): JsonResponse {
     $config = $this->config('commerce_payment.commerce_payment_gateway.konnect');
-    $methods = $config->get('configuration.accepted_methods') ?? ['wallet', 'bank_card', 'e-DINAR'];
+    $methods = $config->get('configuration.accepted_methods');
+    $methods = is_array($methods) ? array_filter($methods, 'is_string') : ['wallet', 'bank_card', 'e-DINAR'];
 
     $labels = [
       'wallet' => 'Konnect Wallet',
