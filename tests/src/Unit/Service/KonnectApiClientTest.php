@@ -12,6 +12,7 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\key\KeyRepositoryInterface;
 use Drupal\Tests\UnitTestCase;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\RequestException;
@@ -66,7 +67,8 @@ class KonnectApiClientTest extends UnitTestCase {
     $this->apiClient = new KonnectApiClient(
       $this->httpClient->reveal(),
       $configFactory->reveal(),
-      $loggerFactory->reveal()
+      $loggerFactory->reveal(),
+      $this->prophesize(KeyRepositoryInterface::class)->reveal()
     );
   }
 

@@ -121,18 +121,6 @@ parameters:
 			path: src/Controller/KonnectReturnController.php
 
 		-
-			message: '#^Access to an undefined property object\:\:\$data\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Controller/KonnectWebhookController.php
-
-		-
-			message: '#^Binary operation "\+" between mixed and 1 results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: src/Controller/KonnectWebhookController.php
-
-		-
 			message: '#^Cannot access offset ''orderId'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -206,12 +194,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$payment_ref of method Drupal\\commerce_konnect\\Service\\KonnectApiClient\:\:getPaymentDetails\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/KonnectWebhookController.php
-
-		-
-			message: '#^Parameter \#1 \$string of function md5 expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Controller/KonnectWebhookController.php
@@ -409,12 +391,6 @@ parameters:
 			path: src/PluginForm/KonnectOffsiteForm.php
 
 		-
-			message: '#^Call to an undefined method object\:\:getKey\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Service/KonnectApiClient.php
-
-		-
 			message: '#^Cannot access offset ''amount''\|''orderId''\|''paymentRef''\|''status''\|''token'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -445,19 +421,7 @@ parameters:
 			path: src/Service/KonnectApiClient.php
 
 		-
-			message: '#^Cannot call method error\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/KonnectApiClient.php
-
-		-
 			message: '#^Cannot call method getCurrencyCode\(\) on Drupal\\commerce_price\\Price\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/KonnectApiClient.php
-
-		-
-			message: '#^Cannot call method getKeyValue\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: src/Service/KonnectApiClient.php
@@ -469,15 +433,9 @@ parameters:
 			path: src/Service/KonnectApiClient.php
 
 		-
-			message: '#^Cannot call method info\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/Service/KonnectApiClient.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 2
+			count: 1
 			path: src/Service/KonnectApiClient.php
 
 		-
@@ -519,12 +477,6 @@ parameters:
 		-
 			message: '#^Parameter \#3 \$options of method GuzzleHttp\\ClientInterface\:\:request\(\) expects array\{base_uri\?\: Psr\\Http\\Message\\UriInterface\|string, allow_redirects\?\: array\{max\?\: int, strict\?\: bool, referer\?\: bool, protocols\?\: non\-empty\-array\<string\>, on_redirect\?\: callable\(Psr\\Http\\Message\\RequestInterface, Psr\\Http\\Message\\ResponseInterface, Psr\\Http\\Message\\UriInterface\)\: mixed, track_redirects\?\: bool\}\|bool, auth\?\: array\{0\: string, 1\: string, 2\?\: string\|null\}\|string\|false\|null, body\?\: callable\-object\|Iterator\|resource\|string\|Stringable\|null, cert\?\: array\{0\: string, 1\?\: string\|null\}\|string, cert_type\?\: string, connect_timeout\?\: float\|int, cookies\?\: GuzzleHttp\\Cookie\\CookieJarInterface\|false, \.\.\., \.\.\.\}, array\{timeout\: 5, headers\: array\} given\.$#'
 			identifier: argument.type
-			count: 1
-			path: src/Service/KonnectApiClient.php
-
-		-
-			message: '#^Property Drupal\\commerce_konnect\\Service\\KonnectApiClient\:\:\$logger has no type specified\.$#'
-			identifier: missingType.property
 			count: 1
 			path: src/Service/KonnectApiClient.php
 
@@ -703,42 +655,6 @@ parameters:
 			path: src/Service/SecurityLoggerService.php
 
 		-
-			message: '#^Call to an undefined method object\:\:getKey\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Service/SecurityValidator.php
-
-		-
-			message: '#^Cannot call method critical\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/Service/SecurityValidator.php
-
-		-
-			message: '#^Cannot call method debug\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/SecurityValidator.php
-
-		-
-			message: '#^Cannot call method getKeyValue\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/SecurityValidator.php
-
-		-
-			message: '#^Cannot call method info\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/Service/SecurityValidator.php
-
-		-
-			message: '#^Cannot call method warning\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 8
-			path: src/Service/SecurityValidator.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
@@ -801,17 +717,5 @@ parameters:
 		-
 			message: '#^Parameter \#2 \$order_id of method Drupal\\commerce_konnect\\Service\\SecurityValidator\:\:isPaymentDuplicate\(\) expects int, int\|string\|null given\.$#'
 			identifier: argument.type
-			count: 1
-			path: src/Service/SecurityValidator.php
-
-		-
-			message: '#^Parameter \#3 \$key of function hash_hmac expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/SecurityValidator.php
-
-		-
-			message: '#^Property Drupal\\commerce_konnect\\Service\\SecurityValidator\:\:\$logger has no type specified\.$#'
-			identifier: missingType.property
 			count: 1
 			path: src/Service/SecurityValidator.php

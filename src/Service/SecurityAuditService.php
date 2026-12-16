@@ -6,17 +6,20 @@ namespace Drupal\commerce_konnect\Service;
 
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Messenger\MessengerInterface;
+use Drupal\Core\StringTranslation\StringTranslationTrait;
 
 /**
  * Security audit service for dependency scanning.
  *
- * OWASP A06 - Vulnerable and Outdated Components
+ * OWASP A06 - Vulnerable and Outdated Components.
  *
  * Integrates with composer audit to scan for known vulnerabilities.
  *
  * @package Drupal\commerce_konnect\Service
  */
 final class SecurityAuditService {
+
+  use StringTranslationTrait;
 
   /**
    * The logger.
@@ -42,7 +45,7 @@ final class SecurityAuditService {
    */
   public function __construct(
     LoggerChannelInterface $logger,
-    MessengerInterface $messenger
+    MessengerInterface $messenger,
   ) {
     $this->logger = $logger;
     $this->messenger = $messenger;
@@ -94,7 +97,7 @@ final class SecurityAuditService {
 
             $results[$severity][] = $vulnerability;
 
-            // Log critical and high vulnerabilities
+            // Log critical and high vulnerabilities.
             if (in_array($severity, ['critical', 'high'])) {
               $this->logger->critical('Security vulnerability found: @package - @title (CVE: @cve)', [
                 '@package' => $package,
@@ -132,7 +135,7 @@ final class SecurityAuditService {
 
       if (!empty($results['critical']) || !empty($results['high'])) {
         $this->messenger->addError(
-          t('CRITICAL: Security vulnerabilities found in dependencies. Update immediately!')
+          $this->t('CRITICAL: Security vulnerabilities found in dependencies. Update immediately!')
         );
         return FALSE;
       }

@@ -40,7 +40,7 @@ final class PaymentInitTest extends TestCase
         $reflection->getProperty('apiBaseUrl')->setValue($client, 'https://api.sandbox.konnect.network');
         $reflection->getProperty('walletId')->setValue($client, 'w');
         $reflection->getProperty('siteBaseUrl')->setValue($client, $site);
-        \Drupal::$services['key.repository'] = new \StubKeyRepository(['konnect_api_key' => 'k']);
+        $reflection->getProperty('keyRepository')->setValue($client, new \StubKeyRepository(['konnect_api_key' => 'k']));
         \Drupal::$services['commerce_konnect.api_client'] = $client;
         return $client;
     }
@@ -51,7 +51,7 @@ final class PaymentInitTest extends TestCase
         \Drupal\Core\Controller\ControllerBase::$entityTypeManager = new \StubEntityTypeManager([
             new \StubOrder(12, 'GTH-1001', '100.000', 7),
         ]);
-        return (new KonnectApiController())->initPayment(new Request(\json_encode($body)));
+        return (new KonnectApiController(\Drupal::$services['commerce_konnect.api_client']))->initPayment(new Request(\json_encode($body)));
     }
 
     /** The URLs sent to Konnect come from configuration and match the routes. */
@@ -87,7 +87,7 @@ final class PaymentInitTest extends TestCase
     public function testNoApiKeyRefuses(): void
     {
         $client = $this->client();
-        \Drupal::$services['key.repository'] = new \StubKeyRepository([]);
+        (new \ReflectionProperty($client, 'keyRepository'))->setValue($client, new \StubKeyRepository([]));
         $thrown = null;
         try {
             $client->initPayment(new \StubOrder(12, 'GTH-1001', '100.000'));
@@ -120,7 +120,7 @@ final class PaymentInitTest extends TestCase
             \Drupal\Core\Controller\ControllerBase::$entityTypeManager = new \StubEntityTypeManager([
                 new \StubOrder(12, 'GTH-1001', '100.000', 7, 'TND', $state, $paid),
             ]);
-            $response = (new KonnectApiController())->initPayment(new Request(\json_encode(['order_id' => 12])));
+            $response = (new KonnectApiController(\Drupal::$services['commerce_konnect.api_client']))->initPayment(new Request(\json_encode(['order_id' => 12])));
             self::assertSame(409, $response->getStatusCode(), "{$state}/" . ($paid ? 'paid' : 'unpaid'));
             self::assertCount(0, $this->http->requests, 'Konnect called for an unpayable order');
         }
@@ -148,7 +148,7 @@ final class PaymentInitTest extends TestCase
         \Drupal\Core\Controller\ControllerBase::$entityTypeManager = new \StubEntityTypeManager([
             new \StubOrder(13, 'GTH-1002', '50.000', 0),
         ]);
-        $response = (new KonnectApiController())->initPayment(new Request(\json_encode(['order_id' => 13])));
+        $response = (new KonnectApiController(\Drupal::$services['commerce_konnect.api_client']))->initPayment(new Request(\json_encode(['order_id' => 13])));
         self::assertSame(404, $response->getStatusCode(), 'guest order handed to an anonymous visitor');
         self::assertCount(0, $this->http->requests);
     }
@@ -189,7 +189,7 @@ final class PaymentInitTest extends TestCase
 
         foreach ([7 => 200, 8 => 404, 0 => 404] as $uid => $expected) {
             \Drupal\Core\Controller\ControllerBase::$account = new \StubAccount($uid);
-            $response = (new KonnectApiController())->getPaymentStatus('ABCDEFGHIJKLMNOPQRSTUVWX');
+            $response = (new KonnectApiController(\Drupal::$services['commerce_konnect.api_client']))->getPaymentStatus('ABCDEFGHIJKLMNOPQRSTUVWX');
             self::assertSame($expected, $response->getStatusCode(), "uid {$uid}");
         }
     }

@@ -6,6 +6,7 @@ services:
       - '@http_client'
       - '@config.factory'
       - '@logger.factory'
+      - '@key.repository'
 
   # Security Validator
   commerce_konnect.security_validator:
@@ -14,6 +15,7 @@ services:
       - '@commerce_konnect.api_client'
       - '@entity_type.manager'
       - '@logger.factory'
+      - '@key.repository'
 
   # Records a verified payment once — per-order lock (K1, 2026-12-14)
   commerce_konnect.payment_recorder:

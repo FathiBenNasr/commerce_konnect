@@ -6,13 +6,38 @@ namespace Drupal\commerce_konnect\Controller;
 
 use Drupal\commerce_order\Entity\OrderInterface;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\commerce_konnect\Service\KonnectApiClient;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
  * REST API controller for mobile app integration.
  */
-class KonnectApiController extends ControllerBase {
+final class KonnectApiController extends ControllerBase {
+
+  /**
+   * Konnect API client.
+   */
+  protected KonnectApiClient $apiClient;
+
+  /**
+   * Constructs the controller.
+   */
+  public function __construct(KonnectApiClient $api_client) {
+    $this->apiClient = $api_client;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container): static {
+    $api_client = $container->get('commerce_konnect.api_client');
+    if (!$api_client instanceof KonnectApiClient) {
+      throw new \LogicException('Service commerce_konnect.api_client is not a KonnectApiClient.');
+    }
+    return new static($api_client);
+  }
 
   /**
    * Initializes a Konnect payment (POST /api/v1/commerce/payment/init).
@@ -35,14 +60,14 @@ class KonnectApiController extends ControllerBase {
       return $this->error('NOT_FOUND', 'Order not found', 404);
     }
 
-    // K3 (2026-12-14): only an order still in checkout and not yet paid opens a
-    // Konnect session — no second payment of a paid order, none for a cancelled one.
+    // K3 (2026-12-14): only an order still in checkout and not yet paid opens
+    // a Konnect session — no second payment of a paid order, none for a
+    // cancelled one.
     if ($order->getState()->getId() !== 'draft' || $order->isPaid()) {
       return $this->error('ORDER_NOT_PAYABLE', 'Order cannot be paid', 409);
     }
 
-    /** @var \Drupal\commerce_konnect\Service\KonnectApiClient $api_client */
-    $api_client = \Drupal::service('commerce_konnect.api_client');
+    $api_client = $this->apiClient;
 
     try {
       $result = $api_client->initPayment($order);
@@ -75,8 +100,7 @@ class KonnectApiController extends ControllerBase {
    * caller gets the same 404 as for an unknown reference.
    */
   public function getPaymentStatus(string $payment_ref): JsonResponse {
-    /** @var \Drupal\commerce_konnect\Service\KonnectApiClient $api_client */
-    $api_client = \Drupal::service('commerce_konnect.api_client');
+    $api_client = $this->apiClient;
 
     try {
       $payment_details = $api_client->getPaymentDetails($payment_ref);
@@ -139,7 +163,7 @@ class KonnectApiController extends ControllerBase {
    * Returns available payment methods (GET /api/v1/commerce/payment/methods).
    */
   public function getPaymentMethods(): JsonResponse {
-    $config = \Drupal::config('commerce_payment.commerce_payment_gateway.konnect');
+    $config = $this->config('commerce_payment.commerce_payment_gateway.konnect');
     $methods = $config->get('configuration.accepted_methods') ?? ['wallet', 'bank_card', 'e-DINAR'];
 
     $labels = [

@@ -11,7 +11,7 @@ namespace Drupal\commerce_konnect\Exception;
  * - Network timeouts
  * - HTTP errors (400, 500, etc.)
  * - Invalid API responses
- * - Authentication failures
+ * - Authentication failures.
  *
  * SPEC: Phase 0 § Architecture
  */

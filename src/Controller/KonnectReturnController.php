@@ -11,9 +11,6 @@ use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Session\AccountInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -61,7 +58,7 @@ final class KonnectReturnController extends ControllerBase {
   /**
    * {@inheritdoc}
    *
-   * PSR-12: Method visibility MUST be declared
+   * PSR-12: Method visibility MUST be declared.
    */
   public static function create(ContainerInterface $container): self {
     $instance = new static();
@@ -80,7 +77,7 @@ final class KonnectReturnController extends ControllerBase {
    * 2. Check user ownership
    * 3. NEVER trust callback parameters
    * 4. ALWAYS re-query API to verify payment
-   * 5. Log all security events
+   * 5. Log all security events.
    *
    * @param \Drupal\commerce_order\Entity\OrderInterface $order
    *   The commerce order (injected by routing with access check).
@@ -94,8 +91,6 @@ final class KonnectReturnController extends ControllerBase {
    *   If request is invalid.
    * @throws \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException
    *   If access is denied.
-   *
-   * PSR-12: Opening braces MUST be on the same line for methods
    */
   public function handleReturn(OrderInterface $order, Request $request): Response {
     // SECURITY: Get payment reference from query (but DON'T TRUST IT).
@@ -238,7 +233,7 @@ final class KonnectReturnController extends ControllerBase {
    * @return bool
    *   TRUE if valid.
    *
-   * PSR-1: Method names MUST be camelCase
+   *   PSR-1: Method names MUST be camelCase
    */
   protected function validatePaymentReference(?string $payment_ref): bool {
     if ($payment_ref === NULL || $payment_ref === '') {
@@ -264,7 +259,7 @@ final class KonnectReturnController extends ControllerBase {
   protected function processCompletedPayment(
     OrderInterface $order,
     string $payment_ref,
-    array $payment_details
+    array $payment_details,
   ): void {
     // K1 (2026-12-14): one locked step shared with the webhook and the plugin,
     // so that a simultaneous webhook cannot record the same payment twice.
@@ -301,7 +296,7 @@ final class KonnectReturnController extends ControllerBase {
    * @param array $context
    *   Context data.
    *
-   * PSR-3: Logger interface compliant
+   *   PSR-3: Logger interface compliant.
    */
   protected function logSecurityEvent(string $message, array $context = []): void {
     $this->getLogger('commerce_konnect_security')->info($message, $context);
@@ -318,7 +313,7 @@ final class KonnectReturnController extends ControllerBase {
    * @return \Drupal\Core\Access\AccessResultInterface
    *   The access result.
    *
-   * Custom access check for extra security
+   *   Custom access check for extra security
    */
   public function checkAccess(OrderInterface $order, AccountInterface $account): AccessResultInterface {
     // User must own the order OR be an administrator.

@@ -79,7 +79,8 @@ class SecurityValidatorTest extends UnitTestCase {
     $this->securityValidator = new SecurityValidator(
       $api_client,
       $entity_type_manager,
-      $logger_factory
+      $logger_factory,
+      $key_repository ?? $this->createMock(KeyRepositoryInterface::class)
     );
 
     // Act.
@@ -132,7 +133,8 @@ class SecurityValidatorTest extends UnitTestCase {
     $this->securityValidator = new SecurityValidator(
       $api_client,
       $entity_type_manager,
-      $logger_factory
+      $logger_factory,
+      $key_repository ?? $this->createMock(KeyRepositoryInterface::class)
     );
 
     // Act.
@@ -169,7 +171,8 @@ class SecurityValidatorTest extends UnitTestCase {
     $this->securityValidator = new SecurityValidator(
       $api_client,
       $entity_type_manager,
-      $logger_factory
+      $logger_factory,
+      $key_repository ?? $this->createMock(KeyRepositoryInterface::class)
     );
 
     // Act.
@@ -212,7 +215,8 @@ class SecurityValidatorTest extends UnitTestCase {
     $this->securityValidator = new SecurityValidator(
       $api_client,
       $entity_type_manager,
-      $logger_factory
+      $logger_factory,
+      $key_repository ?? $this->createMock(KeyRepositoryInterface::class)
     );
 
     // Act.
@@ -245,7 +249,8 @@ class SecurityValidatorTest extends UnitTestCase {
     $this->securityValidator = new SecurityValidator(
       $api_client,
       $entity_type_manager,
-      $logger_factory
+      $logger_factory,
+      $key_repository ?? $this->createMock(KeyRepositoryInterface::class)
     );
 
     // Act.
@@ -279,7 +284,8 @@ class SecurityValidatorTest extends UnitTestCase {
     $this->securityValidator = new SecurityValidator(
       $api_client,
       $entity_type_manager,
-      $logger_factory
+      $logger_factory,
+      $key_repository ?? $this->createMock(KeyRepositoryInterface::class)
     );
 
     // Act.

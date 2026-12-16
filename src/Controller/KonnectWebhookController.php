@@ -6,9 +6,9 @@ namespace Drupal\commerce_konnect\Controller;
 
 use Drupal\commerce_order\Entity\OrderInterface;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Flood\FloodInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -28,6 +28,13 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * PSR-12: Strict types declaration
  */
 final class KonnectWebhookController extends ControllerBase {
+
+  /**
+   * Flood event name and limit: 100 webhook calls per IP and per hour.
+   */
+  private const FLOOD_EVENT = 'commerce_konnect.webhook';
+  private const FLOOD_LIMIT = 100;
+  private const FLOOD_WINDOW = 3600;
 
   /**
    * The Konnect API client service.
@@ -58,6 +65,13 @@ final class KonnectWebhookController extends ControllerBase {
   protected $time;
 
   /**
+   * Flood control, for the per-IP webhook rate limit.
+   *
+   * @var \Drupal\Core\Flood\FloodInterface
+   */
+  protected $flood;
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): self {
@@ -66,6 +80,11 @@ final class KonnectWebhookController extends ControllerBase {
     $instance->securityValidator = $container->get('commerce_konnect.security_validator');
     $instance->paymentRecorder = $container->get('commerce_konnect.payment_recorder');
     $instance->time = $container->get('datetime.time');
+    $flood = $container->get('flood');
+    if (!$flood instanceof FloodInterface) {
+      throw new \LogicException('Service flood does not implement FloodInterface.');
+    }
+    $instance->flood = $flood;
     return $instance;
   }
 
@@ -79,7 +98,7 @@ final class KonnectWebhookController extends ControllerBase {
    * 4. Re-query API to verify (NEVER trust webhook)
    * 5. Idempotency check
    * 6. Process payment
-   * 7. Log everything
+   * 7. Log everything.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
    *   The HTTP request.
@@ -161,8 +180,9 @@ final class KonnectWebhookController extends ControllerBase {
         'error' => $e->getMessage(),
       ], 'error');
 
-      // K2 (2026-12-14): 503, so that Konnect retries. A 200 here dropped a real
-      // payment for good whenever the customer never came back to the return URL.
+      // K2 (2026-12-14): 503, so that Konnect retries. A 200 here dropped a
+      // real payment for good whenever the customer never came back to the
+      // return URL.
       return new Response('API verification failed', 503);
     }
 
@@ -270,18 +290,13 @@ final class KonnectWebhookController extends ControllerBase {
    *   TRUE if allowed.
    */
   protected function checkRateLimit(Request $request): bool {
-    $ip = $request->getClientIp();
-    $cache_key = 'commerce_konnect:webhook_rate:' . md5($ip);
-
-    $cache = \Drupal::cache()->get($cache_key);
-    $count = $cache ? $cache->data : 0;
-
-    // Allow 100 requests per hour per IP.
-    if ($count >= 100) {
+    // Allow 100 requests per hour per IP, through Drupal's flood control
+    // (a sliding window kept in the database, shared by every web server).
+    $ip = (string) $request->getClientIp();
+    if (!$this->flood->isAllowed(self::FLOOD_EVENT, self::FLOOD_LIMIT, self::FLOOD_WINDOW, $ip)) {
       return FALSE;
     }
-
-    \Drupal::cache()->set($cache_key, $count + 1, time() + 3600);
+    $this->flood->register(self::FLOOD_EVENT, self::FLOOD_WINDOW, $ip);
     return TRUE;
   }
 
@@ -377,7 +392,7 @@ final class KonnectWebhookController extends ControllerBase {
    * @param string $level
    *   Log level (info, warning, error, critical).
    *
-   * PSR-3 compliant logging
+   *   PSR-3 compliant logging.
    */
   protected function logSecurityEvent(string $message, array $context = [], string $level = 'info'): void {
     $logger = $this->getLogger('commerce_konnect_security');

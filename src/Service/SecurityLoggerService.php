@@ -12,7 +12,7 @@ use Drupal\Core\Mail\MailManagerInterface;
 /**
  * Enhanced security logging with SIEM integration.
  *
- * OWASP A09 - Security Logging and Monitoring Failures
+ * OWASP A09 - Security Logging and Monitoring Failures.
  *
  * Provides structured logging with optional SIEM shipping.
  *
@@ -54,7 +54,7 @@ final class SecurityLoggerService {
   public function __construct(
     LoggerChannelInterface $logger,
     ConfigFactoryInterface $config_factory,
-    ?MailManagerInterface $mail_manager = NULL
+    ?MailManagerInterface $mail_manager = NULL,
   ) {
     $this->logger = $logger;
     $this->configFactory = $config_factory;
@@ -77,9 +77,9 @@ final class SecurityLoggerService {
     string $event_type,
     string $severity,
     string $message,
-    array $context = []
+    array $context = [],
   ): void {
-    // Add security metadata
+    // Add security metadata.
     $structured_context = $context + [
       'event_type' => $event_type,
       'timestamp' => time(),
@@ -88,7 +88,7 @@ final class SecurityLoggerService {
       'request_id' => uniqid('req_', TRUE),
     ];
 
-    // Log to Drupal
+    // Log to Drupal.
     switch ($severity) {
       case 'critical':
         $this->logger->critical($message, $structured_context);
@@ -107,10 +107,10 @@ final class SecurityLoggerService {
         break;
     }
 
-    // Ship to SIEM if configured
+    // Ship to SIEM if configured.
     $this->shipToSiem($event_type, $severity, $message, $structured_context);
 
-    // Trigger alerts for critical events
+    // Trigger alerts for critical events.
     if ($severity === 'critical') {
       $this->triggerAlert($event_type, $message, $structured_context);
     }
@@ -132,7 +132,7 @@ final class SecurityLoggerService {
     string $event_type,
     string $severity,
     string $message,
-    array $context
+    array $context,
   ): void {
     $config = $this->configFactory->get('commerce_konnect.security');
     $siem_enabled = $config->get('siem_enabled') ?? FALSE;
@@ -159,7 +159,7 @@ final class SecurityLoggerService {
       }
     }
     catch (\Exception $e) {
-      // Don't fail if SIEM shipping fails
+      // Don't fail if SIEM shipping fails.
       $this->logger->warning('SIEM shipping failed: @error', [
         '@error' => $e->getMessage(),
       ]);
@@ -173,7 +173,7 @@ final class SecurityLoggerService {
     string $event_type,
     string $severity,
     string $message,
-    array $context
+    array $context,
   ): void {
     $syslog_message = json_encode([
       'service' => 'commerce_konnect',
@@ -194,7 +194,7 @@ final class SecurityLoggerService {
     string $event_type,
     string $severity,
     string $message,
-    array $context
+    array $context,
   ): void {
     $config = $this->configFactory->get('commerce_konnect.security');
     $elk_url = $config->get('elk_url');
@@ -216,7 +216,7 @@ final class SecurityLoggerService {
       return;
     }
 
-    // Ship via HTTP POST
+    // Ship via HTTP POST.
     $ch = curl_init($elk_url);
     self::restrictToHttps($ch);
     curl_setopt($ch, CURLOPT_POST, TRUE);
@@ -265,7 +265,7 @@ final class SecurityLoggerService {
     string $event_type,
     string $severity,
     string $message,
-    array $context
+    array $context,
   ): void {
     $config = $this->configFactory->get('commerce_konnect.security');
     $splunk_url = $config->get('splunk_url');
@@ -287,7 +287,7 @@ final class SecurityLoggerService {
       ],
     ];
 
-    // Ship via Splunk HEC
+    // Ship via Splunk HEC.
     $ch = curl_init($splunk_url . '/services/collector');
     self::restrictToHttps($ch);
     curl_setopt($ch, CURLOPT_POST, TRUE);
@@ -315,7 +315,7 @@ final class SecurityLoggerService {
   protected function triggerAlert(
     string $event_type,
     string $message,
-    array $context
+    array $context,
   ): void {
     $config = $this->configFactory->get('commerce_konnect.security');
     $alert_email = $config->get('alert_email');
@@ -326,10 +326,10 @@ final class SecurityLoggerService {
     $site_mail = $this->configFactory->get('system.site')->get('mail');
     $site_mail = is_string($site_mail) && filter_var($site_mail, FILTER_VALIDATE_EMAIL) ? $site_mail : $alert_email;
 
-    // WHY: never the raw PHP mail function. The event type reaches a header: CR/LF are removed so
-    // that it cannot add headers (CWE-93). Automatic mail carries Reply-To and
-    // Auto-Submitted (RFC 3834), so that replies and absence notices go to a
-    // mailbox that is read.
+    // WHY: never the raw PHP mail function. The event type reaches a header:
+    // CR/LF are removed so that it cannot add headers (CWE-93). Automatic
+    // mail carries Reply-To and Auto-Submitted (RFC 3834), so that replies and
+    // absence notices go to a mailbox that is read.
     $subject = '[SECURITY ALERT] commerce_konnect: ' . str_replace(["\r", "\n"], ' ', $event_type);
     $body = sprintf(
       "CRITICAL SECURITY EVENT\n\nEvent Type: %s\nMessage: %s\nTimestamp: %s\nIP: %s\n\nContext:\n%s",

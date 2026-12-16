@@ -7,6 +7,7 @@ namespace Drupal\commerce_konnect\Service;
 use Drupal\commerce_order\Entity\OrderInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Drupal\key\KeyRepositoryInterface;
 
 /**
  * Security validator service for Konnect payments.
@@ -25,8 +26,15 @@ class SecurityValidator {
 
   /**
    * Logger channel.
+   *
+   * @var \Psr\Log\LoggerInterface
    */
   protected $logger;
+
+  /**
+   * Key repository, holding the webhook secret.
+   */
+  protected KeyRepositoryInterface $keyRepository;
 
   /**
    * Constructor.
@@ -34,9 +42,11 @@ class SecurityValidator {
   public function __construct(
     KonnectApiClient $api_client,
     EntityTypeManagerInterface $entity_type_manager,
-    LoggerChannelFactoryInterface $logger_factory
+    LoggerChannelFactoryInterface $logger_factory,
+    KeyRepositoryInterface $key_repository,
   ) {
     $this->apiClient = $api_client;
+    $this->keyRepository = $key_repository;
     $this->entityTypeManager = $entity_type_manager;
     $this->logger = $logger_factory->get('commerce_konnect');
   }
@@ -204,8 +214,7 @@ class SecurityValidator {
    */
   public function verifyWebhookSignature(string $content, string $received_signature): bool {
     // Step 1: Get webhook secret from Key module (secure storage).
-    $key_repository = \Drupal::service('key.repository');
-    $key = $key_repository->getKey('konnect_webhook_secret');
+    $key = $this->keyRepository->getKey('konnect_webhook_secret');
 
     if ($key === NULL) {
       $this->logger->critical('SECURITY: Webhook secret key not configured');

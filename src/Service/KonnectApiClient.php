@@ -9,9 +9,9 @@ use Drupal\commerce_order\Entity\OrderInterface;
 use Drupal\commerce_konnect\Exception\KonnectApiException;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Drupal\key\KeyRepositoryInterface;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\BadResponseException;
-use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\RequestException;
 
 /**
@@ -33,8 +33,15 @@ class KonnectApiClient {
 
   /**
    * Logger channel.
+   *
+   * @var \Psr\Log\LoggerInterface
    */
   protected $logger;
+
+  /**
+   * Key repository, holding the API key.
+   */
+  protected KeyRepositoryInterface $keyRepository;
 
   /**
    * API base URL.
@@ -57,9 +64,11 @@ class KonnectApiClient {
   public function __construct(
     ClientInterface $http_client,
     ConfigFactoryInterface $config_factory,
-    LoggerChannelFactoryInterface $logger_factory
+    LoggerChannelFactoryInterface $logger_factory,
+    KeyRepositoryInterface $key_repository,
   ) {
     $this->httpClient = $http_client;
+    $this->keyRepository = $key_repository;
     $this->configFactory = $config_factory;
     $this->logger = $logger_factory->get('commerce_konnect');
 
@@ -254,7 +263,7 @@ class KonnectApiClient {
    *   When the key is missing: no call leaves without authentication.
    */
   protected function headers(): array {
-    $key = \Drupal::service('key.repository')->getKey('konnect_api_key');
+    $key = $this->keyRepository->getKey('konnect_api_key');
     $api_key = $key ? (string) $key->getKeyValue() : '';
     if ($api_key === '') {
       throw new KonnectApiException('Konnect API key (Key module: konnect_api_key) is not configured');

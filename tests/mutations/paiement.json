@@ -168,5 +168,20 @@
   "src/Service/SecurityLoggerService.php",
   "!filter_var($alert_email, FILTER_VALIDATE_EMAIL) || ",
   ""
+ ],
+ "F1 limite de débit ignorée": [
+  "src/Controller/KonnectWebhookController.php",
+  "if (!$this->flood->isAllowed(",
+  "if (FALSE && !$this->flood->isAllowed("
+ ],
+ "F2 appel non compté": [
+  "src/Controller/KonnectWebhookController.php",
+  "    $this->flood->register(self::FLOOD_EVENT, self::FLOOD_WINDOW, $ip);\n",
+  ""
+ ],
+ "D1 clé lue ailleurs que dans le dépôt injecté": [
+  "src/Service/KonnectApiClient.php",
+  "$key = $this->keyRepository->getKey('konnect_api_key');",
+  "$key = NULL;"
  ]
 }

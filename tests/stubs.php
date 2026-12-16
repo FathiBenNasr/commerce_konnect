@@ -94,6 +94,22 @@ namespace Drupal\Core\Mail {
     }
 }
 
+namespace Drupal\key {
+    if (!\interface_exists(KeyRepositoryInterface::class)) {
+        interface KeyRepositoryInterface { public function getKey($key_id); }
+    }
+}
+
+namespace Drupal\Core\Flood {
+    if (!\interface_exists(FloodInterface::class)) {
+        interface FloodInterface
+        {
+            public function register($name, $window = 3600, $identifier = NULL);
+            public function isAllowed($name, $threshold, $window = 3600, $identifier = NULL);
+        }
+    }
+}
+
 namespace GuzzleHttp {
     if (!\interface_exists(ClientInterface::class)) {
         interface ClientInterface { public function request($method, $uri, array $options = []); }
@@ -123,8 +139,9 @@ namespace Symfony\Component\HttpFoundation {
     if (!\class_exists(Request::class)) {
         class Request
         {
-            public function __construct(private string $content = '') {}
+            public function __construct(private string $content = '', private ?string $ip = '192.0.2.10') {}
             public function getContent() { return $this->content; }
+            public function getClientIp() { return $this->ip; }
         }
     }
     if (!\class_exists(JsonResponse::class)) {
@@ -248,7 +265,7 @@ namespace {
     }
 
     /** A key repository holding fixed keys. */
-    class StubKeyRepository
+    class StubKeyRepository implements \Drupal\key\KeyRepositoryInterface
     {
         public function __construct(private array $keys = []) {}
         public function getKey($id)

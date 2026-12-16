@@ -5,6 +5,22 @@ All notable changes to commerce_konnect are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.3.3] - 2026-12-16
+
+### Security
+- The webhook rate limit (100 calls per IP and per hour) uses Drupal's flood
+  control instead of a cache entry: a sliding window kept in the database,
+  that a cache clear no longer resets.
+- The API key and the webhook secret are read from the injected Key
+  repository, and the controllers receive their services by injection: no
+  more `\Drupal::service()` calls in classes.
+
+### Changed
+- Code style is checked against the Drupal and DrupalPractice standards
+  (drupal/coder 9.0.1) on every push; `phpcs.xml` is now that ruleset and
+  `phpcs.xml.dist` is removed. The module passes it with no error or warning.
+- 42 tests, 37 mutants; PHPStan baseline down from 136 to 120 findings.
+
 ## [3.3.2] - 2026-12-16
 
 ### Fixed
