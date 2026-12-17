@@ -10,11 +10,11 @@ use Drupal\Core\Mail\MailInterface;
 use Drupal\Core\Mail\MailManagerInterface;
 
 /**
- * Enhanced security logging with SIEM integration.
+ * Enhanced security logging, with optional shipping to syslog.
  *
  * OWASP A09 - Security Logging and Monitoring Failures.
  *
- * Provides structured logging with optional SIEM shipping.
+ * Provides structured logging with optional syslog shipping.
  *
  * @package Drupal\commerce_konnect\Service
  */
@@ -107,7 +107,7 @@ final class SecurityLoggerService {
         break;
     }
 
-    // Ship to SIEM if configured.
+    // Ship to syslog if configured.
     $this->shipToSiem($event_type, $severity, $message, $structured_context);
 
     // Trigger alerts for critical events.
@@ -117,7 +117,12 @@ final class SecurityLoggerService {
   }
 
   /**
-   * Ship log to SIEM (Syslog, ELK, Splunk, etc).
+   * Ship log to the local syslog daemon.
+   *
+   * WHY (3.3.5): syslog only. The local daemon (rsyslog, journald) forwards
+   * the events to a central log server under its own TLS configuration: no
+   * URL, token or collector credential lives in Drupal's configuration. The
+   * HTTP shippers of earlier versions were removed.
    *
    * @param string $event_type
    *   Event type.
@@ -135,55 +140,12 @@ final class SecurityLoggerService {
     array $context,
   ): void {
     $config = $this->configFactory->get('commerce_konnect.security');
-    $siem_enabled = $config->get('siem_enabled') ?? FALSE;
-
-    if (!$siem_enabled) {
+    if ($config->get('siem_enabled') !== TRUE) {
       return;
     }
 
-    $siem_type = $config->get('siem_type') ?? 'syslog';
-
-    try {
-      switch ($siem_type) {
-        case 'syslog':
-          $this->shipToSyslog($event_type, $severity, $message, $context);
-          break;
-
-        case 'elk':
-          $this->shipToElk($event_type, $severity, $message, $context);
-          break;
-
-        case 'splunk':
-          $this->shipToSplunk($event_type, $severity, $message, $context);
-          break;
-      }
-    }
-    catch (\Exception $e) {
-      // Don't fail if SIEM shipping fails.
-      $this->logger->warning('SIEM shipping failed: @error', [
-        '@error' => $e->getMessage(),
-      ]);
-    }
-  }
-
-  /**
-   * Ship to Syslog.
-   *
-   * @param string $event_type
-   *   Event type.
-   * @param string $severity
-   *   Severity level.
-   * @param string $message
-   *   Log message.
-   * @param array<string, mixed> $context
-   *   Context data.
-   */
-  protected function shipToSyslog(
-    string $event_type,
-    string $severity,
-    string $message,
-    array $context,
-  ): void {
+    // One JSON line: CR/LF in a field are escaped, so a value cannot forge
+    // a syslog record of its own.
     $syslog_message = (string) json_encode([
       'service' => 'commerce_konnect',
       'event_type' => $event_type,
@@ -192,142 +154,7 @@ final class SecurityLoggerService {
       'context' => $context,
     ], JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR);
 
-    $priority = $this->getSyslogPriority($severity);
-    syslog($priority, $syslog_message);
-  }
-
-  /**
-   * Ship to ELK Stack (Elasticsearch).
-   *
-   * @param string $event_type
-   *   Event type.
-   * @param string $severity
-   *   Severity level.
-   * @param string $message
-   *   Log message.
-   * @param array<string, mixed> $context
-   *   Context data.
-   */
-  protected function shipToElk(
-    string $event_type,
-    string $severity,
-    string $message,
-    array $context,
-  ): void {
-    $config = $this->configFactory->get('commerce_konnect.security');
-    $elk_url = Narrow::str($config->get('elk_url'));
-
-    if ($elk_url === '') {
-      return;
-    }
-
-    $data = [
-      '@timestamp' => date('c'),
-      'service' => 'commerce_konnect',
-      'event_type' => $event_type,
-      'severity' => $severity,
-      'message' => $message,
-      'context' => $context,
-    ];
-
-    if (!self::isShippableUrl($elk_url)) {
-      return;
-    }
-
-    // Ship via HTTP POST.
-    $ch = curl_init($elk_url);
-    self::restrictToHttps($ch);
-    curl_setopt($ch, CURLOPT_POST, TRUE);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, (string) json_encode($data, JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR));
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 5);
-    curl_exec($ch);
-    unset($ch);
-  }
-
-  /**
-   * Whether a configured log collector URL may receive security events.
-   *
-   * WHY (K5, 2026-12-14): the events carry IP addresses, user ids and payment
-   * references, and the Splunk call carries its token. Over http:// they travel
-   * in clear; with credentials in the URL they end up in logs. https:// with a
-   * host and no userinfo only.
-   */
-  public static function isShippableUrl(string $url): bool {
-    $parts = parse_url($url);
-    return is_array($parts)
-      && strtolower($parts['scheme'] ?? '') === 'https'
-      && ($parts['host'] ?? '') !== ''
-      && !isset($parts['user'])
-      && !isset($parts['pass']);
-  }
-
-  /**
-   * HTTPS only, no redirect: a redirect would carry the token elsewhere.
-   *
-   * @param \CurlHandle $ch
-   *   The cURL handle.
-   */
-  private static function restrictToHttps(\CurlHandle $ch): void {
-    curl_setopt($ch, CURLOPT_PROTOCOLS_STR, 'https');
-    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, FALSE);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, TRUE);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
-  }
-
-  /**
-   * Ship to Splunk.
-   *
-   * @param string $event_type
-   *   Event type.
-   * @param string $severity
-   *   Severity level.
-   * @param string $message
-   *   Log message.
-   * @param array<string, mixed> $context
-   *   Context data.
-   */
-  protected function shipToSplunk(
-    string $event_type,
-    string $severity,
-    string $message,
-    array $context,
-  ): void {
-    $config = $this->configFactory->get('commerce_konnect.security');
-    $splunk_url = Narrow::str($config->get('splunk_url'));
-    // The token reaches a header: CR/LF would add headers of their own.
-    $splunk_token = str_replace(["\r", "\n"], '', Narrow::str($config->get('splunk_token')));
-
-    if ($splunk_url === '' || $splunk_token === '' || !self::isShippableUrl($splunk_url)) {
-      return;
-    }
-
-    $event = [
-      'time' => time(),
-      'source' => 'commerce_konnect',
-      'sourcetype' => 'drupal:security',
-      'event' => [
-        'event_type' => $event_type,
-        'severity' => $severity,
-        'message' => $message,
-        'context' => $context,
-      ],
-    ];
-
-    // Ship via Splunk HEC.
-    $ch = curl_init($splunk_url . '/services/collector');
-    self::restrictToHttps($ch);
-    curl_setopt($ch, CURLOPT_POST, TRUE);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, (string) json_encode($event, JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR));
-    curl_setopt($ch, CURLOPT_HTTPHEADER, [
-      'Authorization: Splunk ' . $splunk_token,
-      'Content-Type: application/json',
-    ]);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 5);
-    curl_exec($ch);
-    unset($ch);
+    syslog($this->getSyslogPriority($severity), $syslog_message);
   }
 
   /**

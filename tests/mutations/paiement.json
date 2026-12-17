@@ -114,21 +114,6 @@
   "if ($order->getState()->getId() !== 'draft' || $order->isPaid()) {",
   "if ($order->isPaid()) {"
  ],
- "K5 http accepté": [
-  "src/Service/SecurityLoggerService.php",
-  "&& strtolower($parts['scheme'] ?? '') === 'https'",
-  "&& in_array(strtolower($parts['scheme'] ?? ''), ['https', 'http'], TRUE)"
- ],
- "K5 identifiants dans l'URL acceptés": [
-  "src/Service/SecurityLoggerService.php",
-  "      && !isset($parts['user'])\n",
-  "\n"
- ],
- "K5 redirections suivies": [
-  "src/Service/SecurityLoggerService.php",
-  "CURLOPT_FOLLOWLOCATION, FALSE",
-  "CURLOPT_FOLLOWLOCATION, TRUE"
- ],
  "R1 horloge de ControllerBase (retour)": [
   "src/Controller/KonnectReturnController.php",
   "$this->time->getRequestTime()",
@@ -223,5 +208,20 @@
   "src/Controller/KonnectWebhookController.php",
   "if (!preg_match('/^[1-9][0-9]{0,18}$/', Narrow::str($data['orderId']))) {",
   "if (!is_numeric($data['orderId'])) {"
+ ],
+ "S1 syslog toujours actif": [
+  "src/Service/SecurityLoggerService.php",
+  "if ($config->get('siem_enabled') !== TRUE) {",
+  "if (FALSE) {"
+ ],
+ "S2 priorité ignorée": [
+  "src/Service/SecurityLoggerService.php",
+  "syslog($this->getSyslogPriority($severity), $syslog_message);",
+  "syslog(LOG_INFO, $syslog_message);"
+ ],
+ "S3 drapeau non booléen accepté": [
+  "src/Service/SecurityLoggerService.php",
+  "if ($config->get('siem_enabled') !== TRUE) {",
+  "if (!$config->get('siem_enabled')) {"
  ]
 }

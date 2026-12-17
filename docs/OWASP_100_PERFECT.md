@@ -221,7 +221,7 @@ if ($payment_details['orderId'] !== $order->id()) {
 
 **v2.3.0 (10/10)**:
 - ✅ **SecurityLoggerService** (NEW)
-- ✅ **SIEM integration** (Syslog/ELK/Splunk)
+- ✅ **SIEM integration** (syslog only since 3.3.5: the local daemon forwards to the central server)
 - ✅ **Automatic alerting** (email/webhook)
 - ✅ **Structured logging**
 
@@ -247,8 +247,6 @@ $logger->logSecurityEvent(
 ```yaml
 # commerce_konnect.security.yml
 siem_enabled: true
-siem_type: elk  # or syslog, splunk
-elk_url: 'http://elasticsearch:9200/logs'
 alert_email: 'security@example.com'
 ```
 
@@ -293,8 +291,6 @@ drush cr
 ```yaml
 # sites/default/config/commerce_konnect.security.yml
 siem_enabled: true
-siem_type: elk
-elk_url: 'http://elasticsearch:9200/commerce-logs'
 alert_email: 'security@example.com'
 ```
 

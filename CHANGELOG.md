@@ -5,6 +5,22 @@ All notable changes to commerce_konnect are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.3.5] - 2026-12-17
+
+### Removed
+- **The ELK and Splunk log shippers.** Security events now leave only through
+  the local syslog daemon (`siem_enabled: true` in
+  `commerce_konnect.security`), which forwards them to a central log server
+  under its own TLS configuration. No collector URL or token is stored in
+  Drupal's configuration any more. The `siem_type`, `elk_url`, `splunk_url`
+  and `splunk_token` settings are ignored.
+
+### Security
+- `siem_enabled` must be the boolean `true`: a string such as `"yes"` no
+  longer turns shipping on.
+- Each syslog record is a single JSON line: CR/LF in a field are escaped and
+  cannot forge a record of their own (tested).
+
 ## [3.3.4] - 2026-12-16
 
 ### Security
